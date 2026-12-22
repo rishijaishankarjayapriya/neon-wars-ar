@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#050816"><title>Neon Wars AR — Product of Tech Career Studio</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Neon Wars AR","short_name":"NeonWars","display":"standalone","background_color":"%23050816","theme_color":"%23050816","start_url":"."}'>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#050816;color:#fff;font-family:Inter,system-ui,Arial,sans-serif}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85;display:none}
+#bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#123a6b,#050816 65%)}
+#bg:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,255,.08) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(55deg) scale(2);transform-origin:bottom}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;z-index:5;pointer-events:none}
+.pill{background:rgba(5,10,30,.62);border:1px solid rgba(0,255,255,.35);backdrop-filter:blur(8px);border-radius:999px;padding:8px 13px;font-weight:800;font-size:14px}
+button{pointer-events:auto;border:0;border-radius:999px;padding:12px 20px;font-weight:900;cursor:pointer;background:linear-gradient(90deg,#00e5ff,#7c4dff,#ff2fb3);color:#fff;box-shadow:0 8px 30px rgba(124,77,255,.45)}
+button:active{transform:scale(.96)}
+#menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,5,20,.35)}
+.card{max-width:520px;width:100%;text-align:center;background:rgba(8,12,38,.78);border:1px solid rgba(0,255,255,.35);border-radius:28px;padding:30px 24px;backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+h1{font-size:clamp(42px,11vw,76px);line-height:.95;margin:0;background:linear-gradient(90deg,#00f5ff,#8b5cff,#ff2fb3);-webkit-background-clip:text;color:transparent;letter-spacing:-2px}
+.sub{color:#c9d6ff;line-height:1.55}.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.ghost{background:rgba(255,255,255,.12);box-shadow:none;border:1px solid rgba(255,255,255,.25)}
+#cross{position:fixed;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);z-index:4;pointer-events:none;border:2px solid rgba(0,255,255,.9);border-radius:50%;box-shadow:0 0 22px #00e5ff inset}
+#cross:before,#cross:after{content:"";position:absolute;background:#00f5ff;left:50%;top:50%}#cross:before{width:18px;height:2px;transform:translate(-50%,-50%)}#cross:after{width:2px;height:18px;transform:translate(-50%,-50%)}
+#fire{position:fixed;right:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;z-index:6;font-size:15px;display:none}
+#msg{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:7;font-size:clamp(24px,7vw,44px);font-weight:1000;text-shadow:0 0 24px #00e5ff;pointer-events:none;text-align:center}
+#hpbar{position:fixed;left:16px;bottom:calc(28px + env(safe-area-inset-bottom));width:min(220px,42vw);height:14px;background:rgba(255,255,255,.18);border-radius:99px;z-index:6;overflow:hidden;display:none}#hp{height:100%;width:100%;background:linear-gradient(90deg,#00ff9d,#00e5ff);transition:width .25s}
+.small{font-size:12px;color:#9fb2e8;margin-top:16px}
+@media(max-width:560px){.pill{font-size:12px;padding:7px 10px}#fire{width:82px;height:82px}}
+</style></head><body>
+<div id="bg"></div><video id="cam" autoplay playsinline muted></video><canvas id="game"></canvas><div id="cross"></div><div id="msg"></div>
+<div class="hud"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">LEVEL <span id="level">1</span></div><div class="pill">❤️ <span id="lives">100</span></div><button id="sound" class="ghost" style="padding:8px 13px">🔊</button></div>
+<div id="hpbar"><div id="hp"></div></div><button id="fire">FIRE 🔥</button>
+<div id="menu"><div class="card"><div style="font-size:52px">🛸</div><h1>NEON<br>WARS AR</h1><p class="sub">Enemies unga room-la varuvanga! Phone move panni aim pannu, FIRE tap pannu. Camera illanaalum, gyro illanaalum <b>ella phone-layum</b> velayadalam.</p>
+<div class="row"><button id="startCam">📷 AR CAMERA MODE</button><button id="startNo" class="ghost">▶ NO-CAMERA MODE</button></div>
+<p class="small">Touch drag = aim • Gyro = aim • Works offline after first load • © 2026 Tech Career Studio. Product of Tech Career Studio.</p></div></div>
+<script>
+const c=document.getElementById('game'),x=c.getContext('2d');let W,H,DPR=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+let playing=false,score=0,level=1,hp=100,enemies=[],parts=[],lasers=[],spawn=0,last=0,shake=0,soundOn=true,audio=null;
+let aimX=0,aimY=0,touchX=null,touchY=null,gyro=false;
+const $=id=>document.getElementById(id);
+function beep(f=700,d=.08,type='square',v=.05){if(!soundOn)return;try{audio=audio||new(window.AudioContext||webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+$('sound').onclick=e=>{soundOn=!soundOn;e.target.textContent=soundOn?'🔊':'🔇'};
+function msg(t){$('msg').textContent=t;setTimeout(()=>$('msg').textContent='',1600)}
+async function start(useCam){
+ if(useCam){try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('cam').srcObject=s;$('cam').style.display='block';$('bg').style.display='none'}catch(e){msg('Camera illa — No-camera mode!')}}
+ // gyro permission (iOS) + listener, fallback touch silently
+ try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
+ addEventListener('deviceorientation',e=>{if(e.gamma!==null){gyro=true;aimX=Math.max(-1,Math.min(1,e.gamma/35));aimY=Math.max(-1,Math.min(1,(e.beta-45)/35))}});
+ $('menu').style.display='none';$('fire').style.display='block';$('hpbar').style.display='block';
+ playing=true;score=0;level=1;hp=100;enemies=[];update();msg('LEVEL 1 — FIRE! 🔥');beep(520,.15,'sawtooth');
+}
+$('startCam').onclick=()=>start(true);$('startNo').onclick=()=>start(false);
+function update(){$('score').textContent=score;$('level').textContent=level;$('lives').textContent=Math.max(0,Math.round(hp));$('hp').style.width=Math.max(0,hp)+'%'}
+c.addEventListener('pointerdown',e=>{touchX=e.clientX;touchY=e.clientY});
+c.addEventListener('pointermove',e=>{if(touchX!==null&&!gyro){aimX=Math.max(-1,Math.min(1,aimX+(e.clientX-touchX)/180));aimY=Math.max(-1,Math.min(1,aimY+(e.clientY-touchY)/180));touchX=e.clientX;touchY=e.clientY}});
+addEventListener('pointerup',()=>touchX=null);
+function spawnEnemy(){let a=Math.random()*Math.PI*2,d=Math.max(W,H)*.75;enemies.push({x:W/2+Math.cos(a)*d,y:H/2+Math.sin(a)*d*.6,z:1,hp:level>=3&&Math.random()<.3?2:1,t:Math.random()*9,hue:[185,280,325,45][Math.floor(Math.random()*4)]})}
+function shoot(){if(!playing)return;beep(900,.07,'square',.06);lasers.push({t:1});let cx=W/2,cy=H/2,best=null,bd=1e9;
+ enemies.forEach(e=>{let p=project(e),dist=Math.hypot(p.x-cx,p.y-cy);if(dist<p.r+34&&dist<bd){bd=dist;best=e}});
+ if(best){best.hp--;burst(project(best));if(best.hp<=0){enemies.splice(enemies.indexOf(best),1);score+=100*level;beep(240,.18,'sawtooth',.08);if(score>=level*800){level++;hp=Math.min(100,hp+25);msg('LEVEL '+level+' ⚡');beep(660,.25,'triangle',.09)}}}update()}
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});
+addEventListener('keydown',e=>{if(e.code==='Space')shoot();if(e.key==='ArrowLeft')aimX-=.12;if(e.key==='ArrowRight')aimX+=.12;if(e.key==='ArrowUp')aimY-=.12;if(e.key==='ArrowDown')aimY+=.12});
+function project(e){let s=1/(0.25+e.z);return{x:W/2+(e.x-W/2+aimX*W*.45)*s*.55,y:H/2+(e.y-H/2+aimY*H*.45)*s*.55,r:Math.max(14,54*s*.55)}}
+function burst(p){for(let i=0;i<22;i++)parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*9,vy:(Math.random()-.5)*9,t:1,hue:Math.random()*360})}
+function drawEnemy(e,p,t){x.save();x.translate(p.x,p.y+Math.sin(t*3+e.t)*6);x.shadowBlur=24;x.shadowColor=`hsl(${e.hue} 100% 60%)`;
+ x.fillStyle=`hsla(${e.hue},100%,55%,.9)`;x.beginPath();x.ellipse(0,p.r*.25,p.r,p.r*.38,0,0,7);x.fill();
+ x.fillStyle='rgba(190,245,255,.92)';x.beginPath();x.arc(0,-p.r*.12,p.r*.52,Math.PI,0);x.fill();
+ x.fillStyle='#07102c';[-.45,-.15,.15,.45].forEach(o=>{x.beginPath();x.arc(o*p.r,p.r*.28,p.r*.11,0,7);x.fill()});
+ x.fillStyle='#ff3355';x.beginPath();x.arc(0,-p.r*.28,p.r*.14,0,7);x.fill();x.restore()}
+function loop(ts){requestAnimationFrame(loop);let dt=Math.min(.05,(ts-last)/1000||.016);last=ts;x.clearRect(0,0,W,H);if(!playing)return;
+ spawn-=dt;if(spawn<=0){spawnEnemy();spawn=Math.max(.45,1.25-level*.11)}
+ x.save();if(shake>0){x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.85}
+ enemies=enemies.filter(e=>{e.z-=dt*(.055+level*.012);e.x+=(W/2-e.x)*dt*.12;e.y+=(H/2-e.y)*dt*.12;
+  if(e.z<=0){hp-=12;shake=16;beep(120,.25,'sawtooth',.1);msg('HIT! 💥');update();if(hp<=0)gameOver();return false}return true});
+ enemies.sort((a,b)=>b.z-a.z).forEach(e=>drawEnemy(e,project(e),ts/1000));
+ lasers=lasers.filter(l=>{l.t-=dt*6;x.strokeStyle='rgba(0,245,255,.95)';x.lineWidth=4;x.shadowBlur=18;x.shadowColor='#00e5ff';x.beginPath();x.moveTo(W*.18,H);x.lineTo(W/2,H/2);x.moveTo(W*.82,H);x.lineTo(W/2,H/2);x.stroke();return l.t>0});
+ parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.t-=dt*1.4;x.fillStyle=`hsla(${p.hue},100%,65%,${p.t})`;x.beginPath();x.arc(p.x,p.y,4*p.t+1,0,7);x.fill();return p.t>0});
+ x.restore()}
+requestAnimationFrame(loop);
+function gameOver(){playing=false;$('fire').style.display='none';$('menu').style.display='flex';document.querySelector('h1').innerHTML='GAME<br>OVER';document.querySelector('.sub').innerHTML='Score: <b>'+score+'</b> • Level '+level+'<br>Again velayadalam vaa da! 🔥'}
+if('serviceWorker' in navigator){let sw="self.addEventListener('fetch',e=>e.respondWith(fetch(e.request).catch(()=>caches.match(e.request))))";navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'}))).catch(()=>{})}
+</script></body></html>
