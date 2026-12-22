@@ -1,0 +1,9 @@
+# Never commit signing material or build output
+*.keystore
+*.jks
+android/keystore.properties
+android/app/build/
+android/build/
+android/.gradle/
+# NOTE: android/keystore/neonwarsar-upload.keystore.enc IS committed on
+# purpose (AES-256 encrypted with the ANDROID_KEYSTORE_PASSWORD secret).
