@@ -1,0 +1,15 @@
+{
+  "name": "Neon Wars AR",
+  "short_name": "Neon Wars",
+  "id": "/neon-wars-ar/",
+  "start_url": "/neon-wars-ar/",
+  "scope": "/neon-wars-ar/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
