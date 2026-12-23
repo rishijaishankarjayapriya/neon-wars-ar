@@ -177,7 +177,7 @@ try{
 <g fill="#fef08a"><path d="M116 128l7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/><path d="M398 112l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/></g>
 </svg><h1>NEON<br>WARS AR</h1>
 <p class="sub">Enemies <b>ella pakkamum</b> varuvanga — 360° real battle! Phone turn / drag panni aim pannu, FIRE adikku, shots varumbodhu <b>COVER</b> hold pannu. Red arc = shot enga irundhu varudhu-nu kaatum. Radar-la enemies paarunga!</p>
-<div class="row" style="margin-top:14px"><button id="startNo" style="font-size:18px;padding:16px 28px">▶ PLAY NOW — FREE</button><button id="startCam" class="ghost">📷 AR CAMERA MODE</button></div><p class="small" style="margin-top:8px">No ads · Solo-ku internet thevai illa · Phone landscape-la mass-a irukkum</p><div class="legend"><span>🛸 Drone — fast</span><span>🛡️ Tank — heavy</span><span>⚡ Speeder — zigzag</span><span>🎯 Sniper — shoots you</span><span>👽 Big Alien — burst fire!</span><span>👑 Alien Boss — every 10 levels</span></div>
+<div class="row" style="margin-top:14px"><button id="startNo" style="font-size:18px;padding:16px 28px">▶ PLAY NOW — FREE</button><button id="startCam" class="ghost">📷 AR CAMERA MODE</button></div><p class="small" style="margin-top:8px">No ads · Solo-ku internet thevai illa · Phone landscape-la mass-a irukkum</p><div class="legend"><span>🛸 Drone — fast</span><span>🛡️ Tank — heavy</span><span>⚡ Speeder — zigzag</span><span>🎯 Sniper — shoots you</span><span>👽 7 Alien varieties — level pogum podhu tougher!</span><span>👑 Alien Boss — every 10 levels</span></div>
 <div class="row" style="margin-top:12px"><button id="careerBtn" type="button">🗺️ CAREER MODE — ENDLESS LEVELS ∞</button></div><p class="small" id="careerSummary" style="margin-top:6px"></p>
 <div class="row" role="group" aria-label="Game mode"><button class="mode ghost on" data-mode="wave">🌊 WAVE</button><button class="mode ghost" data-mode="boss">👹 BOSS RUSH</button><button class="mode ghost" data-mode="speed">⚡ SPEED</button></div>
 <div class="mp"><p class="sub" style="margin:12px 0 4px"><b>👥 16-PLAYER TEAM ROOM (beta)</b> · room code share pannu, friends join pannuvanga — team list sync aagum, enemy battle ovvoru phone-layum thani (direct PvP innum illa)</p>
@@ -215,8 +215,14 @@ const TYPES={
  tank:{hp:5,speed:3.6,score:300,dmg:22,hue:325,size:1.55,shoot:3.4,label:'Tank'},
  sniper:{hp:2,speed:4.6,score:250,dmg:14,hue:280,size:.95,shoot:2.2,label:'Sniper'},
  alien:{hp:16,speed:2.7,score:700,dmg:18,hue:125,size:2.25,shoot:2.7,burst:3,label:'👽 Big Alien'},
- bossalien:{hp:70,speed:1.8,score:2500,dmg:26,hue:275,size:3.5,shoot:2.1,burst:5,label:'👑 ALIEN BOSS'}
+ bossalien:{hp:70,speed:1.8,score:2500,dmg:26,hue:275,size:3.5,shoot:2.1,burst:5,label:'👑 ALIEN BOSS'},
+ brute:{hp:26,speed:2.3,score:1000,dmg:22,hue:0,size:2.6,shoot:3.1,burst:2,label:'👹 Red Brute Alien'},
+ stalker:{hp:12,speed:4.2,score:900,dmg:16,hue:300,size:2.0,shoot:1.9,burst:3,label:'👾 Stalker Alien'},
+ spitter:{hp:20,speed:2.5,score:1200,dmg:20,hue:32,size:2.4,shoot:2.8,burst:4,label:'🦑 Spitter Alien'},
+ titan:{hp:44,speed:1.9,score:1800,dmg:24,hue:210,size:3.1,shoot:2.6,burst:4,label:'🛸 Titan Alien'},
+ queen:{hp:58,speed:2.0,score:2200,dmg:25,hue:330,size:3.3,shoot:2.3,burst:6,label:'👸 Alien Queen'}
 };
+const ALIEN_FAMILY=['alien','brute','stalker','spitter','titan','queen','bossalien'];
 let playing=false,score=0,wave=1,hp=200,shield=100,covering=false;
 let enemies=[],parts=[],lasers=[],shots=[],indicators=[],rings=[];
 let toSpawn=0,spawnT=0,betweenT=0,last=0,shake=0,flash=0,lastHurt=-9,now=0;
@@ -377,16 +383,16 @@ function update(force){const a=ammo[gunId]||{mag:12,reserve:Infinity};
 c.addEventListener('pointerdown',e=>{touchX=e.clientX;touchY=e.clientY});
 c.addEventListener('pointermove',e=>{if(touchX!==null){yaw=angDiff(yaw-(e.clientX-touchX)*.22/zoom);pitch=clamp(pitch+(e.clientY-touchY)/220,-1,1);touchX=e.clientX;touchY=e.clientY}});
 addEventListener('pointerup',()=>touchX=null);addEventListener('pointercancel',()=>touchX=null);
-function pickType(){const r=Math.random();if(mode==='boss'&&wave%5===0&&toSpawn===1)return'bossalien';if(wave>=3&&r<.12)return'alien';if(mode==='career'){const L=careerLevel;if(L%10===0&&toSpawn===1)return'bossalien';if(L>=5&&r<.16)return'alien';if(L%10===0&&r<.4)return'tank';if(L>=4&&r<.18)return'sniper';if(L>=2&&r<.42)return'speeder';if(L>=7&&r<.55)return'tank';return'drone'}if(mode==='boss'&&r<.45)return'tank';if(mode==='speed'&&r<.55)return'speeder';if(wave>=2&&r<.16)return'tank';if(wave>=1&&r<.38)return'sniper';if(r<.62)return'speeder';return'drone'}
+function pickType(){const r=Math.random();if(mode==='boss'&&wave%5===0&&toSpawn===1)return'bossalien';if(wave>=3&&r<.14)return['alien','brute','stalker','spitter'][Math.floor(Math.random()*Math.min(4,1+Math.floor(wave/3)))];if(mode==='career'){const L=careerLevel;if(L%10===0&&toSpawn===1)return'bossalien';if(L>=5&&r<Math.min(.34,.12+L*.008)){const pool=['alien'];if(L>=8)pool.push('brute');if(L>=12)pool.push('stalker');if(L>=18)pool.push('spitter');if(L>=25)pool.push('titan');if(L>=35)pool.push('queen');return pool[Math.floor(Math.pow(Math.random(),1.4)*pool.length)]}if(L%10===0&&r<.4)return'tank';if(L>=4&&r<.18)return'sniper';if(L>=2&&r<.42)return'speeder';if(L>=7&&r<.55)return'tank';return'drone'}if(mode==='boss'&&r<.45)return'tank';if(mode==='speed'&&r<.55)return'speeder';if(wave>=2&&r<.16)return'tank';if(wave>=1&&r<.38)return'sniper';if(r<.62)return'speeder';return'drone'}
 function spawnEnemy(){let type=pickType();if(mode==='wave'&&wave%5===0&&toSpawn===1)type='tank';const t=TYPES[type];
- const _hp=mode==='career'?Math.max(1,Math.round(t.hp*careerSpec(careerLevel).hpMul)):t.hp+Math.floor(wave/4);enemies.push({type,bearing:Math.random()*360,dist:95+Math.random()*25,hp:_hp,maxhp:_hp,t:Math.random()*9,shootT:1.6+Math.random()*2,charge:0,hitFlash:0,strafe:(Math.random()-.5)*6})}
+ const _hp=mode==='career'?Math.max(1,Math.round(t.hp*careerSpec(careerLevel).hpMul*(ALIEN_FAMILY.includes(type)?1+careerLevel*.02:1))):t.hp+Math.floor(wave/4);enemies.push({type,bearing:Math.random()*360,dist:95+Math.random()*25,hp:_hp,maxhp:_hp,t:Math.random()*9,shootT:1.6+Math.random()*2,charge:0,hitFlash:0,strafe:(Math.random()-.5)*6})}
 function project(e){const d=angDiff(e.bearing-yaw),fov=72/zoom,scale=900/Math.max(6,e.dist);
  return{d,visible:Math.abs(d)<fov+8,px:W/2+(d/fov)*(W*.62),py:H/2+(H*.02+pitch*H*.22+(42-e.dist)*1.1)*Math.min(2.2,zoom*.75)+Math.sin(now*2.4+e.t)*Math.min(14,scale*.12),r:clamp(46*scale/9*TYPES[e.type].size*Math.pow(zoom,.55),7,260),scale}}
 function burst(px,py,hue,big){const n=calm?(big?18:8):(big?46:20);for(let i=0;i<n&&parts.length<(calm?160:420);i++){const a=Math.random()*7,sp=(Math.random()*.9+.2)*(big?11:6);
  parts.push({x:px,y:py,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,t:1,decay:.7+Math.random()*.9,hue:hue+Math.random()*50-25,size:big?5:3,smoke:Math.random()<.3})}
  rings.push({x:px,y:py,r:6,t:1,hue})}
 function killEnemy(e,p){const i=enemies.indexOf(e);if(i<0)return;enemies.splice(i,1);kills++;
- score+=TYPES[e.type].score+Math.min(200,combo*5);sfx.explode(e.type==='tank'||e.type==='alien'||e.type==='bossalien');shake=Math.max(shake,calm?0:7);
+ score+=TYPES[e.type].score+Math.min(200,combo*5);sfx.explode(e.type==='tank'||ALIEN_FAMILY.includes(e.type));shake=Math.max(shake,calm?0:7);
  burst(p.px,p.py,TYPES[e.type].hue,true);msg('+'+TYPES[e.type].score+' '+TYPES[e.type].label+' down! 💥',900);update()}
 function damageEnemy(e,p,dmg){e.hp-=dmg;e.hitFlash=.15;combo++;comboT=now;burst(p.px,p.py,TYPES[e.type].hue,e.hp<=0);
  if(e.hp<=0)killEnemy(e,p);else sfx.hit()}
@@ -460,7 +466,7 @@ function drawEnemy(e,p){const t=TYPES[e.type],r=p.r;x.save();x.translate(p.px,p.
  const charging=e.charge>0,coreR=r*(charging?.2+.16*Math.sin(now*30):.14);
  x.fillStyle=charging?'#ff2222':'#ff3355';x.shadowColor='#ff2244';x.shadowBlur=charging?36:16;
  x.beginPath();x.arc(0,-r*.3,Math.max(2,coreR),0,7);x.fill();
- if(e.type==='alien'||e.type==='bossalien'){const boss=e.type==='bossalien';
+ if(ALIEN_FAMILY.includes(e.type)){const boss=e.type==='bossalien'||e.type==='queen';
   x.strokeStyle='hsl('+t.hue+' 90% 45%)';x.lineWidth=Math.max(3,r*.09);x.lineCap='round';
   [-.7,-.35,0,.35,.7].forEach((o,i)=>{x.beginPath();x.moveTo(o*r,r*.45);x.quadraticCurveTo(o*r*1.25,r*.95+Math.sin(now*5+e.t+i)*r*.08,o*r*1.05,r*1.25);x.stroke()});
   const head=x.createRadialGradient(-r*.18,-r*.75,r*.08,0,-r*.45,r*.62);
@@ -471,7 +477,7 @@ function drawEnemy(e,p){const t=TYPES[e.type],r=p.r;x.save();x.translate(p.px,p.
   x.strokeStyle='hsl('+t.hue+' 100% 65%)';x.lineWidth=Math.max(2,r*.05);
   [-1,1].forEach(sd=>{x.beginPath();x.moveTo(sd*r*.22,-r*1.0);x.lineTo(sd*r*.4,-r*1.3);x.stroke();x.fillStyle='#ffe45e';x.beginPath();x.arc(sd*r*.4,-r*1.32,r*.06,0,7);x.fill()});
   if(boss){x.fillStyle='#ffd700';x.beginPath();x.moveTo(-r*.34,-r*1.02);x.lineTo(-r*.34,-r*1.3);x.lineTo(-r*.17,-r*1.12);x.lineTo(0,-r*1.38);x.lineTo(r*.17,-r*1.12);x.lineTo(r*.34,-r*1.3);x.lineTo(r*.34,-r*1.02);x.closePath();x.fill()}
-  x.fillStyle='#fff';x.font='1000 '+Math.max(13,r*.2)+'px system-ui';x.textAlign='center';x.fillText(boss?'👑 ALIEN BOSS':'👽 BIG ALIEN',0,-r*1.45)}
+  x.fillStyle='#fff';x.font='1000 '+Math.max(13,r*.2)+'px system-ui';x.textAlign='center';x.fillText(t.label.toUpperCase(),0,-r*1.45)}
  if(e.type==='tank'){x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=Math.max(2,r*.06);x.beginPath();x.ellipse(0,r*.25,r*1.08,r*.46,0,0,7);x.stroke()}
  if(e.type==='speeder'){x.fillStyle='hsla('+t.hue+',100%,65%,.85)';x.beginPath();x.moveTo(-r*1.25,r*.1);x.lineTo(-r*.7,r*.45);x.lineTo(-r*1.05,r*.55);x.closePath();x.fill();x.beginPath();x.moveTo(r*1.25,r*.1);x.lineTo(r*.7,r*.45);x.lineTo(r*1.05,r*.55);x.closePath();x.fill()}
  x.restore();
@@ -481,7 +487,7 @@ function drawRadar(){const R=Math.min(64,W*.17),cx=W-R-16,cy=R+64;
  [.66,.33].forEach(f=>{x.beginPath();x.arc(cx,cy,R*f,0,7);x.strokeStyle='rgba(0,255,220,.25)';x.lineWidth=1;x.stroke()});
  const sweep=now*1.6;x.strokeStyle='rgba(0,255,220,.8)';x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.sin(sweep)*R,cy-Math.cos(sweep)*R);x.stroke();
  enemies.forEach(e=>{const d=angDiff(e.bearing-yaw)*Math.PI/180,rr=clamp(e.dist/120,0,1)*R;
-  x.fillStyle=e.charge>0?'#ff2222':'hsl('+TYPES[e.type].hue+' 100% 65%)';x.beginPath();x.arc(cx+Math.sin(d)*rr,cy-Math.cos(d)*rr,e.type==='bossalien'?8:e.type==='alien'?6.5:e.type==='tank'?5:3.5,0,7);x.fill()});
+  x.fillStyle=e.charge>0?'#ff2222':'hsl('+TYPES[e.type].hue+' 100% 65%)';x.beginPath();x.arc(cx+Math.sin(d)*rr,cy-Math.cos(d)*rr,e.type==='bossalien'?8:ALIEN_FAMILY.includes(e.type)?6.5:e.type==='tank'?5:3.5,0,7);x.fill()});
  x.fillStyle='#fff';x.beginPath();x.moveTo(cx,cy-8);x.lineTo(cx-5,cy+6);x.lineTo(cx+5,cy+6);x.closePath();x.fill();
  x.fillStyle='rgba(180,255,240,.9)';x.font='800 10px system-ui';x.textAlign='center';x.fillText('RADAR',cx,cy+R+13);x.restore()}
 function drawIndicators(){indicators.forEach(ind=>{const a=(ind.d-90)*Math.PI/180,R=Math.min(W,H)*.36;
