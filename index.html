@@ -730,19 +730,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 #tcs-toast button{background:#14b8a6;color:#fff;border:0;padding:7px 14px;border-radius:9px;font-weight:800;cursor:pointer}
 .tcs-search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(128,128,128,.45);margin:10px 0;font-size:1rem;background:transparent;color:inherit}
 </style>
-<section class="tcs-w2" id="tcs-backup" aria-label="Your data and backup">
-<h2>🛡️ Your Data &amp; Backup</h2>
-<p>Your data <b>syncs to your account</b> and is also saved on this phone for offline use. Export a backup anytime for extra safety.</p>
-<p class="note" id="tcs-backup-status"></p>
-<div class="row">
-<button type="button" id="tcs-export">⬇ Export backup</button>
-<button type="button" class="alt" id="tcs-import-btn">⬆ Import / Restore</button>
-<button type="button" class="alt" id="tcs-csv">📄 Export CSV</button>
-<input type="file" id="tcs-import" accept="application/json,.json" hidden>
-</div>
-<p class="note">Tip: export a backup every week and keep it in your files or email. Restore works on any phone.</p>
-</section>
-<div id="tcs-offline" role="status">📴 You are offline — the app still works, your data is synced to your account.</div>
+<div id="tcs-offline" role="status">📴 Offline — game still works.</div>
 <div id="tcs-toast" role="status"><span id="tcs-toast-msg"></span><button type="button" id="tcs-toast-undo">Undo</button></div>
 <script id="tcs-wave2-js">
 (function(){
@@ -750,9 +738,7 @@ var SLUG="neon-wars-ar",NAME="Neon Wars AR",PREFIXES="neonwars_".split(",").filt
 function keys(){var out=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(PREFIXES.some(function(p){return k.indexOf(p)===0||k.indexOf(p)>-1;}))out.push(k);}return out;}
 function collect(){var d={};keys().forEach(function(k){d[k]=localStorage.getItem(k);});return d;}
 function download(blob,fn){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);}
-function status(){var el=document.getElementById("tcs-backup-status");if(!el)return;var last=localStorage.getItem(SLUG+"_last_backup");var n=keys().length;
- if(!last){el.innerHTML=n?"⚠️ <span class='warn'>No backup yet.</span> Export one now to keep your data safe.":"No data saved yet — start using the app, then export a backup.";}
- else{var days=Math.floor((Date.now()-+last)/86400000);el.innerHTML="Last backup: "+new Date(+last).toLocaleDateString()+(days>=7?" — <span class='warn'>over a week ago, export a fresh backup.</span>":" ✅");}}
+function status(){}
 window.tcsExportBackup=function(){var payload={app:SLUG,name:NAME,version:2,exportedAt:new Date().toISOString(),data:collect()};
  download(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),SLUG+"-backup-"+new Date().toISOString().slice(0,10)+".json");
  localStorage.setItem(SLUG+"_last_backup",String(Date.now()));status();window.tcsToast("Backup downloaded ✅");return payload;};
@@ -836,7 +822,7 @@ body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-b
 <div id="tcs-auth-gate" role="dialog" aria-modal="true" aria-label="Login required">
  <div class="tcs-auth-card">
   <h1>Neon Wars AR</h1>
-  <p id="tcs-auth-sub">Login to continue. Your data syncs safely to your account.</p>
+  <p id="tcs-auth-sub">Login to continue.</p>
   <div id="tcs-auth-login">
    <button type="button" class="tcs-auth-btn tcs-auth-google" id="tcs-google" disabled><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Continue with Google</button>
    <div class="tcs-auth-or">— or with email —</div>
@@ -1391,4 +1377,38 @@ document.addEventListener('pointerdown',fs,{once:false});
 document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)done=false});
 })();
 </script>
+<!--neon-hud-clean-v1-->
+<style>
+/* gameplay: no floating quick-add / backup text over HUD */
+body:has(>#menu[style*="none"]) #tcs-quick-add,
+body:has(#careerMap.open) #tcs-quick-add,
+body:has(#careerWin.open) #tcs-quick-add{display:none!important}
+body:has(>#menu[style*="none"]){padding-bottom:0!important}
+#tcs-backup{display:none!important}
+</style>
+<script>
+(function(){
+function add(){
+ var menu=document.getElementById("tcs-profile-menu");
+ if(!menu||document.getElementById("tcs-pm-backup"))return;
+ var out=document.getElementById("tcs-pm-logout");
+ var b=document.createElement("button");b.type="button";b.id="tcs-pm-backup";b.setAttribute("role","menuitem");
+ b.textContent="\u2B07 Export backup";
+ b.onclick=function(){if(window.tcsExportBackup)window.tcsExportBackup();};
+ var b2=document.createElement("button");b2.type="button";b2.id="tcs-pm-restore";b2.setAttribute("role","menuitem");
+ b2.textContent="\u2B06 Import backup";
+ var f=document.createElement("input");f.type="file";f.accept="application/json,.json";f.hidden=true;
+ b2.onclick=function(){f.click();};
+ f.onchange=function(){var file=f.files[0];if(!file)return;file.text().then(function(t){
+   try{var n=window.tcsImportBackup(t);if(window.tcsToast)window.tcsToast("Restored "+n+" items \u2705 Reloading\u2026");
+   setTimeout(function(){location.reload();},900);}
+   catch(e){alert("This file is not a valid Neon Wars AR backup.");}});};
+ if(out){menu.insertBefore(b,out);menu.insertBefore(b2,out);menu.insertBefore(f,out);}
+ else{menu.appendChild(b);menu.appendChild(b2);menu.appendChild(f);}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();
+setTimeout(add,1200);
+})();
+</script>
+<!--/neon-hud-clean-v1-->
 </body></html>
