@@ -110,7 +110,7 @@ h1{font-size:clamp(42px,11vw,76px);line-height:.95;margin:0;background:linear-gr
 <div class="row"><button id="shareScore" class="ghost" type="button">📤 SHARE BEST SCORE</button><button id="resetBest" class="ghost" type="button">🗑 RESET BEST SCORE</button></div>
 <script>
 document.getElementById('shareScore').onclick=function(){var b=0;try{b=JSON.parse(localStorage.getItem('neonwars_best')||'0')}catch(e){}var txt='🏆 My Neon Wars AR best score: '+b+'! 16-player laser battle by Tech Career Studio — beat it: '+location.href;if(window.tcsShare)tcsShare('Neon Wars AR',txt);else if(navigator.clipboard)navigator.clipboard.writeText(txt)};
-document.getElementById('resetBest').onclick=function(){var old=0;try{old=JSON.parse(localStorage.getItem('neonwars_best')||'0')}catch(e){}if(!old){if(window.tcsToast)tcsToast('No best score yet — play first!');return}var doReset=function(){try{localStorage.setItem('neonwars_best','0');best=0}catch(e){}document.getElementById('best').textContent='🏆 Best: 0 · Score save aagum, login thevai illa';if(window.tcsUndo)tcsUndo('Best score reset',function(){try{localStorage.setItem('neonwars_best',JSON.stringify(old));best=old}catch(e){}document.getElementById('best').textContent='🏆 Best: '+old+' · Score save aagum, login thevai illa'})};if(window.tcsConfirmDelete)tcsConfirmDelete('your best score ('+old+')',doReset);else if(confirm('Reset best score?'))doReset()};
+document.getElementById('resetBest').onclick=function(){var old=0;try{old=JSON.parse(localStorage.getItem('neonwars_best')||'0')}catch(e){}if(!old){if(window.tcsToast)tcsToast('No best score yet — play first!');return}var doReset=function(){try{localStorage.setItem('neonwars_best','0');best=0}catch(e){}document.getElementById('best').textContent='🏆 Best: 0 · Score save aagum, login pannanum';if(window.tcsUndo)tcsUndo('Best score reset',function(){try{localStorage.setItem('neonwars_best',JSON.stringify(old));best=old}catch(e){}document.getElementById('best').textContent='🏆 Best: '+old+' · Score save aagum, login pannanum'})};if(window.tcsConfirmDelete)tcsConfirmDelete('your best score ('+old+')',doReset);else if(confirm('Reset best score?'))doReset()};
 </script>
 
 <p class="small">Default <b>Neon P9 pistol</b> • Loot crates-la better guns pickup pannu • ADS scope 2x/4x/6x/8x • Grenade 💣 Smoke 💨 Gloo wall 🧊 • Reload 🔄 • Drag / gyro = turn &amp; aim • Hold COVER = shield • Health auto-regen (damage illama konja neram) • Camera / gyro illanaalum <b>ella phone-layum</b> velayadalam • No login • No ads • No in-app purchase • Solo-ku internet thevai illa, team room-ku internet venum</p>
@@ -201,7 +201,7 @@ async function goLandscape(){try{const el=document.documentElement;
 $('goLand').onclick=()=>{sfx.click();goLandscape()};
 addEventListener('orientationchange',()=>setTimeout(resize,120));
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(resize,120));
-$('sound').textContent=soundOn?'🔊':'🔇';$('best').textContent='🏆 Best: '+best+' · Score save aagum, login thevai illa';$('sound').onclick=e=>{soundOn=!soundOn;store.set('sound',soundOn);e.target.textContent=soundOn?'🔊':'🔇';if(soundOn){sfx.click();if(playing)startAmbient()}else stopAmbient()};
+$('sound').textContent=soundOn?'🔊':'🔇';$('best').textContent='🏆 Best: '+best+' · Score save aagum, login pannanum';$('sound').onclick=e=>{soundOn=!soundOn;store.set('sound',soundOn);e.target.textContent=soundOn?'🔊':'🔇';if(soundOn){sfx.click();if(playing)startAmbient()}else stopAmbient()};
 function msg(t,ms){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',ms||1700)}
 async function start(useCam){sfx.start();goLandscape();
  if(useCam){try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});camStream=s;$('cam').srcObject=s;$('cam').style.display='block';$('bg').style.display='none'}catch(e){msg('Camera illa — No-camera mode!')}}
@@ -447,7 +447,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/10
  drawRadar();update()}
 requestAnimationFrame(loop);
 function gameOver(){playing=false;paused=false;stopAmbient();
- if(score>best){best=score;store.set('best',best)}$('best').textContent='🏆 Best: '+best+' · Score save aagum, login thevai illa';
+ if(score>best){best=score;store.set('best',best)}$('best').textContent='🏆 Best: '+best+' · Score save aagum, login pannanum';
  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;$('cam').style.display='none';$('bg').style.display='block'}
  $('pauseBtn').style.display='none';$('centerBtn').style.display='none';$('bars').style.display='none';$('utils').style.display='none';$('weaponBar').style.display='none';$('pickupBtn').style.display='none';ads=false;zoom=1;sfx.gameOver();setCover(false);$('fire').style.display='none';$('cover').style.display='none';$('cross').style.display='none';$('menu').style.display='flex';
  document.querySelector('h1').innerHTML='GAME<br>OVER';
@@ -823,7 +823,6 @@ function init(){
   var t=(el.textContent||"").trim().toLowerCase();
   if(/continue without account|no account needed|continue as guest|guest login|demo account/.test(t))el.remove();});
  gate.hidden=false;setLoading(true);
- // Google OAuth return: #access_token=...&refresh_token=...
  if(location.hash&&location.hash.indexOf("access_token=")>-1){
   var hp=new URLSearchParams(location.hash.slice(1));
   var at=hp.get("access_token");
