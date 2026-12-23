@@ -197,7 +197,7 @@ document.getElementById('resetBest').onclick=function(){var old=0;try{old=JSON.p
 
 <div class="row"><button id="calmBtn" class="ghost">🌙 CALM: OFF</button></div>
 <div class="row"><button id="helpBtn" class="ghost" type="button">❓ HELP</button><button id="aboutBtn" class="ghost" type="button">ℹ️ ABOUT</button></div>
-<div id="helpBox" class="infoBox" role="dialog" aria-label="Help"><div class="card"><h2>❓ HELP</h2><p class="sub">🎯 Drag / phone turn = aim<br>🔥 FIRE = shoot · 🛡️ COVER hold = shield<br>🔭 ADS scope · 💣 Grenade · 💨 Smoke · 🧊 Gloo<br>🎁 Loot crate = better gun · 🔄 Reload<br>🗺️ Career Level 1 → ∞ · 👑 Boss every 10<br>👥 Room code share = friends join<br>📷 AR camera optional — plays on every phone</p><p class="notice">⚠️ Play in a safe space. If flashing affects you, use 🌙 CALM mode.</p><div class="row"><button class="infoClose" type="button">✕ CLOSE</button></div></div></div>
+<div id="helpBox" class="infoBox" role="dialog" aria-label="Help"><div class="card"><h2>❓ HELP</h2><p class="sub">🎯 Enemies come from the front — drag to aim, no need to turn your phone<br>🔥 FIRE = shoot · 🛡️ COVER hold = shield<br>🔭 ADS scope · 💣 Grenade · 💨 Smoke · 🧊 Gloo<br>🎁 Loot crate = better gun · 🔄 Reload<br>🗺️ Career Level 1 → ∞ · 👑 Boss every 10<br>👥 Room code share = friends join<br>📷 AR camera optional — plays on every phone</p><p class="notice">⚠️ Play in a safe space. If flashing affects you, use 🌙 CALM mode.</p><div class="row"><button class="infoClose" type="button">✕ CLOSE</button></div></div></div>
 <div id="aboutBox" class="infoBox" role="dialog" aria-label="About Tech Career Studio"><div class="card"><h2>ℹ️ TECH CAREER STUDIO</h2><p class="sub">Neon Wars AR — Product of <b>Tech Career Studio</b>, Salem.<br>Courses · Internships · Projects · Apps · Games</p><p class="small">🔒 Camera video stays on your phone — never uploaded or recorded. We do not collect location. No ads · No in-app purchases.</p><p class="small">© 2026 Tech Career Studio. Product of Tech Career Studio.</p><div class="row"><button class="infoClose" type="button">✕ CLOSE</button></div></div></div>
 <style>.infoBox{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(3,4,15,.82);padding:16px}.infoBox.open{display:flex}.infoBox .card{max-width:480px;width:100%;text-align:left}.infoBox h2{margin:4px 0 10px}</style>
 <script>document.getElementById('helpBtn').onclick=function(){document.getElementById('helpBox').classList.add('open')};document.getElementById('aboutBtn').onclick=function(){document.getElementById('aboutBox').classList.add('open')};document.querySelectorAll('.infoClose').forEach(function(b){b.onclick=function(){b.closest('.infoBox').classList.remove('open')}});document.querySelectorAll('.infoBox').forEach(function(b){b.addEventListener('click',function(e){if(e.target===b)b.classList.remove('open')})});</script>
@@ -391,8 +391,12 @@ c.addEventListener('pointerdown',e=>{touchX=e.clientX;touchY=e.clientY});
 c.addEventListener('pointermove',e=>{if(touchX!==null){yaw=angDiff(yaw-(e.clientX-touchX)*.22/zoom);pitch=clamp(pitch+(e.clientY-touchY)/220,-1,1);touchX=e.clientX;touchY=e.clientY}});
 addEventListener('pointerup',()=>touchX=null);addEventListener('pointercancel',()=>touchX=null);
 function pickType(){const r=Math.random();if(mode==='boss'&&wave%5===0&&toSpawn===1)return'bossalien';if(wave>=3&&r<.14)return['alien','brute','stalker','spitter'][Math.floor(Math.random()*Math.min(4,1+Math.floor(wave/3)))];if(mode==='career'){const L=careerLevel;if(L%10===0&&toSpawn===1)return'bossalien';if(L>=5&&r<Math.min(.34,.12+L*.008)){const pool=['alien'];if(L>=8)pool.push('brute');if(L>=12)pool.push('stalker');if(L>=18)pool.push('spitter');if(L>=25)pool.push('titan');if(L>=35)pool.push('queen');return pool[Math.floor(Math.pow(Math.random(),1.4)*pool.length)]}if(L%10===0&&r<.4)return'tank';if(L>=4&&r<.18)return'sniper';if(L>=2&&r<.42)return'speeder';if(L>=7&&r<.55)return'tank';return'drone'}if(mode==='boss'&&r<.45)return'tank';if(mode==='speed'&&r<.55)return'speeder';if(wave>=2&&r<.16)return'tank';if(wave>=1&&r<.38)return'sniper';if(r<.62)return'speeder';return'drone'}
+function frontBearing(){let best=(Math.random()*56-28),bestGap=-1;
+ for(let i=0;i<12;i++){const off=Math.random()*56-28;let gap=99;enemies.forEach(e=>{gap=Math.min(gap,Math.abs(angDiff(e.bearing-yaw)-off))});
+  if(gap>bestGap){bestGap=gap;best=off}if(gap>16)break}
+ return (yaw+best+360)%360}
 function spawnEnemy(){let type=pickType();if(mode==='wave'&&wave%5===0&&toSpawn===1)type='tank';const t=TYPES[type];
- const _hp=mode==='career'?Math.max(1,Math.round(t.hp*careerSpec(careerLevel).hpMul*(ALIEN_FAMILY.includes(type)?1+careerLevel*.02:1))):t.hp+Math.floor(wave/4);enemies.push({type,bearing:Math.random()*360,dist:95+Math.random()*25,hp:_hp,maxhp:_hp,t:Math.random()*9,shootT:1.6+Math.random()*2,charge:0,hitFlash:0,strafe:(Math.random()-.5)*6})}
+ const _hp=mode==='career'?Math.max(1,Math.round(t.hp*careerSpec(careerLevel).hpMul*(ALIEN_FAMILY.includes(type)?1+careerLevel*.02:1))):t.hp+Math.floor(wave/4);enemies.push({type,bearing:frontBearing(),dist:95+Math.random()*25,hp:_hp,maxhp:_hp,t:Math.random()*9,shootT:1.6+Math.random()*2,charge:0,hitFlash:0,strafe:(Math.random()-.5)*6})}
 function project(e){const d=angDiff(e.bearing-yaw),fov=72/zoom,scale=900/Math.max(6,e.dist);
  return{d,visible:Math.abs(d)<fov+8,px:W/2+(d/fov)*(W*.62),py:H/2+(H*.02+pitch*H*.22+(42-e.dist)*1.1)*Math.min(2.2,zoom*.75)+Math.sin(now*2.4+e.t)*Math.min(14,scale*.12),r:clamp(46*scale/9*TYPES[e.type].size*Math.pow(zoom,.55),7,260),scale}}
 function burst(px,py,hue,big){const n=calm?(big?18:8):(big?46:20);for(let i=0;i<n&&parts.length<(calm?160:420);i++){const a=Math.random()*7,sp=(Math.random()*.9+.2)*(big?11:6);
@@ -429,7 +433,7 @@ function useSmoke(){if(!playing||paused||smokes<=0)return msg('💨 No smoke lef
 function useGloo(){if(!playing||paused||gloos<=0)return msg('🧊 No gloo walls left!',800);
  gloos--;glooUntil=now+9;glooHp=90;sfx.gloo();msg('🧊 GLOO WALL UP!',1200);paintWeapons()}
 function spawnCrate(){const pool=['smg','rifle','shotgun','sniper','lmg'];
- crates.push({bearing:(yaw+(Math.random()*100-50)+360)%360,dist:42+Math.random()*34,gun:pool[Math.floor(Math.random()*pool.length)],t:25})}
+ crates.push({bearing:(yaw+(Math.random()*56-28)+360)%360,dist:42+Math.random()*34,gun:pool[Math.floor(Math.random()*pool.length)],t:25})}
 function pickupCrate(){if(!nearCrate)return;const id=nearCrate.gun,g=GUNS[id];
  if(!owned.includes(id))owned.push(id);
  ammo[id].reserve=ammo[id].reserve===Infinity?Infinity:ammo[id].reserve+g.mag*3;
@@ -533,6 +537,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/10
  enemies=enemies.filter(e=>{const t=TYPES[e.type];e.hitFlash=Math.max(0,e.hitFlash-dt);
   e.dist-=t.speed*(1+wave*.05)*dt;
   e.bearing=(e.bearing+(t.zig?Math.sin(now*3.2+e.t)*22:e.strafe)*dt+360)%360;
+  e.bearing=(yaw+clamp(angDiff(e.bearing-yaw),-38,38)+360)%360;
   if(t.shoot&&e.dist<78&&now>smokeUntil){e.shootT-=dt;
    if(e.shootT<.55&&e.shootT>0){if(!e.charge)sfx.charge();e.charge=1}
    if(e.shootT<=0){e.charge=0;sfx.enemyShoot();e.shootT=t.shoot*(0.8+Math.random()*.5);const p=project(e);
