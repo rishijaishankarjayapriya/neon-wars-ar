@@ -836,7 +836,7 @@ $('healBtn').onclick=()=>{if(now-mpHealCd<20)return msg('💚 Heal cooldown…',
   if(target){const tc=mpConns.get(target.id);if(tc)try{tc.send({t:'healed',from:mpName()})}catch(e){}msg('💚 Healed '+target.name+'!',1000)}}
  else mpConns.forEach(c=>{try{c.send({t:'heal',from:mpName()})}catch(e){}});msg('💚 Heal sent!',1000)};
 
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=azfix4').catch(()=>{})
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=azfix5').catch(()=>{})
 </script><!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -1860,4 +1860,77 @@ if(!attach()){var tries=0;var iv=setInterval(function(){if(attach()||++tries>40)
 </script>
 <!--/neon-azfix3-->
 <!--neon-azfix4 shooting/drag/tanglish/enemy-sync-health-->
+
+<!--neon-azfix5-->
+<style id="neon-azfix5-css">
+/* azfix5: dialog SIGN IN visible response that survives paint(),
+   gamer-name focus/highlight, honest home profile wording */
+#pgStatus.pgOk{background:rgba(0,200,83,.18);border:1px solid rgba(0,230,118,.7);border-radius:14px;padding:10px 12px;color:#dcfce7;font-weight:800}
+#pgName.nz-pg-hi5,#pgSave.nz-pg-hi5{outline:3px solid #00e676!important;outline-offset:3px}
+#pgSign.nz-pg-busy{filter:brightness(1.3)}
+.nz-pg-profile{word-spacing:normal;letter-spacing:normal;line-height:1.45;text-align:center}
+</style>
+<script id="neon-azfix5-js">
+(function(){
+function account(){try{return JSON.parse(localStorage.getItem('neonwars_pg_account')||'null')}catch(e){return null}}
+function bridge(){return window.PlayGamesBridge||window.AndroidPlayGames||null}
+function rank(){var c={};try{c=JSON.parse(localStorage.getItem('neonwars_career')||'{}')}catch(e){}
+ return ['Rookie','Fighter','Warrior','Hunter','Champion','Master','Grandmaster','Legend','Mythic','Eternal God'][Math.min(9,Math.floor((Math.max(1,c.unlocked||1)-1)/10))]}
+function googleSignedIn(){
+ var em=document.getElementById('tcs-pm-email');
+ if(em&&em.textContent.trim())return true;
+ try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+  if(/^tcs_profile_/.test(k)){var p=JSON.parse(localStorage.getItem(k)||'null');if(p&&p.email)return true}
+  if(/^sb-.*-auth-token$/.test(k)){var v=JSON.parse(localStorage.getItem(k)||'null');
+   var s=v&&(v.access_token?v:(v.currentSession||null));if(s&&s.user&&s.user.email)return true}}}catch(e){}
+ return false;}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function paintHome(){
+ var prof=document.getElementById('nzPgProfile');if(!prof)return;
+ var a=account(),g=googleSignedIn(),html;
+ if(a)html='<span class="av">'+esc(a.avatar||'👽')+'</span><span>🎮 Local Play Games profile: '+esc(a.name||'Player')+' · 🏅 Rank: '+rank()+(g?' · ✅ Google account signed in separately':'')+'</span>';
+ else if(g)html='<span class="av">✅</span><span>Google account signed in · 🎮 Play Games profile not created yet — tap SIGN IN WITH GOOGLE PLAY GAMES below to create your local game profile</span>';
+ else html='<span class="av">🎮</span><span>Play Games profile not created yet — create it below. Real Google Play Games sign-in happens in the Android app.</span>';
+ if(prof.innerHTML!==html)prof.innerHTML=html;}
+function showStatus(focusIt){
+ var st=document.getElementById('pgStatus');if(!st)return;
+ var a=account();
+ st.classList.remove('pgErr');st.classList.add('pgOk');
+ if(bridge())st.textContent='🎮 Connecting to Google Play Games…';
+ else if(a)st.textContent='✅ Local Play Games profile ready: '+a.name+' · 🏅 Rank: '+rank()+'. This web profile is saved on this device; in the Android app it links to your Google Play Games account. You can rename below.';
+ else st.textContent='👇 Create your Play Games profile here: type a gamer name (spaces are allowed), pick an avatar, then tap CREATE GAME ACCOUNT. This web profile is saved on this device; real Google Play Games sign-in happens in the Android app.';
+ var nm=document.getElementById('pgName'),sv=document.getElementById('pgSave');
+ if(nm){nm.classList.add('nz-pg-hi5');if(sv)sv.classList.add('nz-pg-hi5');
+  setTimeout(function(){nm.classList.remove('nz-pg-hi5');if(sv)sv.classList.remove('nz-pg-hi5')},3200);
+  if(focusIt){try{nm.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+   try{nm.focus({preventScroll:true})}catch(e){nm.focus()}
+   try{var L=nm.value.length;nm.setSelectionRange(L,L)}catch(e){}}}}
+function respond(btn){
+ if(btn){btn.classList.add('nz-pg-busy');
+  var lab=btn.querySelector('span:last-child')||btn;
+  var old=lab.textContent;lab.textContent='🎮 OPENING PROFILE…';
+  setTimeout(function(){btn.classList.remove('nz-pg-busy');lab.textContent=old},1700);}
+ if(window.tcsToast)tcsToast('🎮 Opening your Play Games profile…');
+ /* paint() runs ~800ms after the original pgSign handler and recreates
+    pgBody + pgStatus, so re-apply status/focus after it, every time. */
+ [0,150,900,1600].forEach(function(ms){setTimeout(function(){showStatus(true);paintHome()},ms)});}
+function attach(){
+ var ps=document.getElementById('pgSign'),sign=document.getElementById('nzPgSign'),done=true;
+ if(ps&&!ps.dataset.azfix5){ps.dataset.azfix5='1';
+  ps.addEventListener('click',function(){respond(ps)});}
+ if(sign&&!sign.dataset.azfix5){sign.dataset.azfix5='1';
+  sign.addEventListener('click',function(){
+   setTimeout(function(){var box=document.getElementById('pgBox');
+    if(box&&!box.classList.contains('open')){var pb=document.getElementById('pgBtn');if(pb)pb.click();
+     if(!box.classList.contains('open'))box.classList.add('open');}
+    showStatus(true);},450);
+   respond(sign);});}
+ if(!ps||!sign)done=false;
+ return done;}
+paintHome();setInterval(paintHome,700);
+window.addEventListener('neon-pg-profile',function(){paintHome();showStatus(false)});
+if(!attach()){var tries=0;var iv=setInterval(function(){if(attach()||++tries>60)clearInterval(iv)},250)}
+})();
+</script>
+<!--/neon-azfix5-->
 </body></html>
