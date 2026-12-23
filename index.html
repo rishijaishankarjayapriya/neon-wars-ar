@@ -177,11 +177,11 @@ try{
 <g fill="#fef08a"><path d="M116 128l7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/><path d="M398 112l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/></g>
 </svg><h1>NEON<br>WARS AR</h1>
 <div class="row" style="margin-top:14px"><button id="startNo" style="font-size:18px;padding:16px 28px">▶ PLAY NOW — FREE</button><button id="startCam" class="ghost">📷 AR CAMERA MODE</button></div><div class="modeRail" role="group" aria-label="Game mode">
-<button id="careerBtn" class="modeCard" style="background:linear-gradient(135deg,#7c3aed,#06b6d4)"><i>🗺️</i><b>CAREER ∞</b></button>
-<button class="mode modeCard on" data-mode="wave" style="background:linear-gradient(135deg,#0369a1,#22d3ee)"><i>🌊</i><b>WAVE</b></button>
-<button class="mode modeCard" data-mode="boss" style="background:linear-gradient(135deg,#991b1b,#f97316)"><i>👹</i><b>BOSS</b></button>
-<button class="mode modeCard" data-mode="speed" style="background:linear-gradient(135deg,#a16207,#facc15)"><i>⚡</i><b>SPEED</b></button>
-<button class="modeCard" onclick="document.getElementById('mpCreate')?.click()" style="background:linear-gradient(135deg,#065f46,#34d399)"><i>👥</i><b>FRIENDS</b></button>
+<button id="careerBtn" class="modeCard" style="background:linear-gradient(160deg,#f59e0b,#7c3aed 55%,#06b6d4)"><span class="tag">∞ ENDLESS</span><i>🗺️</i><b>CAREER ∞</b></button>
+<button class="mode modeCard on" data-mode="wave" style="background:linear-gradient(160deg,#38bdf8,#0369a1 60%,#082f49)"><span class="tag">🌊 SURVIVAL</span><i>🌊</i><b>WAVE</b></button>
+<button class="mode modeCard" data-mode="boss" style="background:linear-gradient(160deg,#f97316,#991b1b 60%,#450a0a)"><span class="tag">👑 BOSS</span><i>👹</i><b>BOSS</b></button>
+<button class="mode modeCard" data-mode="speed" style="background:linear-gradient(160deg,#facc15,#a16207 60%,#422006)"><span class="tag">⚡ FAST</span><i>⚡</i><b>SPEED</b></button>
+<button class="modeCard" onclick="document.getElementById('mpCreate')?.click()" style="background:linear-gradient(160deg,#34d399,#065f46 60%,#052e16)"><span class="tag">👥 16P TEAM</span><i>👥</i><b>FRIENDS</b></button>
 </div><p class="small" id="careerSummary"></p>
 <div class="mp"><p class="sub" style="margin:12px 0 4px"><b>👥 FRIENDS</b></p>
 <div class="row"><input id="mpName" maxlength="14" placeholder="Your name"><button id="mpCreate" class="ghost">🏠 CREATE ROOM</button></div>
@@ -839,7 +839,7 @@ body:has(>#tcs-auth-gate:not([hidden]))>*:not(#tcs-auth-gate):not(#tcs-profile-b
 <button type="button" id="tcs-quick-add" hidden>＋ Create room</button>
 <script id="tcs-auth-js">
 (function(){
-var SLUG="neonwarsar",NAME="Neon Wars AR",FIELDS=[["name", "Player name", "text", 1], ["phone", "Phone number", "tel", 0]],ADDPAT=["create room", "play now", "play"];
+var SLUG="neonwarsar",NAME="Neon Wars AR",FIELDS=[["name", "Player name", "text", 1]],ADDPAT=["create room", "play now", "play"];
 var gate=document.getElementById("tcs-auth-gate"),msg=document.getElementById("tcs-auth-msg");
 var sb=null,user=null,syncTimer=null,lastHash="";
 function say(t,ok){msg.textContent=t||"";msg.className=ok?"ok":"";}
@@ -1332,4 +1332,23 @@ document.addEventListener('click',function(e){
 })();
 </script>
 <!--/neon-mode-loading-v1-->
+<style>
+html,body{height:100dvh;width:100dvw}
+#menu{padding:0}#menu .card{max-width:none;width:100dvw;height:100dvh;max-height:100dvh;border-radius:0;border:0;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+.modeRail{gap:14px;padding:10px 2px 16px}
+.modeCard{flex:0 0 min(62vw,230px);height:158px;border-radius:16px;padding:0;border:2px solid rgba(255,255,255,.45)}
+.modeCard:before{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(160deg,transparent 42%,rgba(2,6,23,.55) 43%),linear-gradient(200deg,transparent 55%,rgba(2,6,23,.75) 56%);clip-path:polygon(0 68%,22% 34%,42% 62%,63% 22%,82% 55%,100% 30%,100% 100%,0 100%)}
+.modeCard:after{content:"";position:absolute;top:14px;right:52px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,#fff7cc,#fde047 55%,transparent 72%);opacity:.9}
+.modeCard i{right:10px;top:16px;font-size:86px;z-index:2}
+.modeCard b{left:14px;bottom:12px;font-size:24px;font-style:italic;letter-spacing:.5px;z-index:2}
+.modeCard .tag{position:absolute;left:10px;top:10px;z-index:2;background:rgba(2,6,23,.72);border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:1000;letter-spacing:1px}
+.modeCard.on{outline:3px solid #ffe45e;box-shadow:0 0 0 2px #000,0 14px 34px rgba(255,228,94,.45)}
+@media(max-height:540px){.modeCard{height:128px;flex-basis:200px}.modeCard i{font-size:68px}}
+</style>
+<script>
+(function(){var done=false;function fs(){if(done)return;done=true;try{var el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(function(){el.requestFullscreen&&el.requestFullscreen()});if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
+document.addEventListener('pointerdown',fs,{once:false});
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement)done=false});
+})();
+</script>
 </body></html>
