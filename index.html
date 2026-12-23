@@ -1192,4 +1192,101 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <!--/tcs-drawer-nav-->
+
+<!--neon-entrance-v1-->
+<style>
+#neonEntrance{position:fixed;inset:0;z-index:2147483100;overflow:hidden;background:radial-gradient(1100px 620px at 50% -12%,#3b0764 0%,#12082e 46%,#03040f 100%);font-family:Inter,system-ui,Arial,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:18px 0;transition:opacity .55s ease,transform .55s ease}
+#neonEntrance.gone{opacity:0;transform:scale(1.06);pointer-events:none}
+#neonEntrance:before{content:"";position:absolute;left:-60%;right:-60%;bottom:-14%;height:52%;background-image:linear-gradient(rgba(0,245,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.16) 1px,transparent 1px);background-size:44px 44px;transform:perspective(430px) rotateX(63deg);transform-origin:bottom;animation:neGrid 1.6s linear infinite}
+@keyframes neGrid{to{background-position:0 44px,0 0}}
+.neStars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#fff,transparent),radial-gradient(2px 2px at 82% 16%,#a5f3fc,transparent),radial-gradient(1.6px 1.6px at 34% 66%,#fbcfe8,transparent),radial-gradient(2px 2px at 66% 78%,#fff,transparent),radial-gradient(1.6px 1.6px at 92% 54%,#c4b5fd,transparent),radial-gradient(1.6px 1.6px at 5% 82%,#a5f3fc,transparent);animation:neTwinkle 1.8s ease-in-out infinite alternate}
+@keyframes neTwinkle{from{opacity:.45}to{opacity:1}}
+.neLogo{position:relative;text-align:center;animation:neDrop .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes neDrop{from{transform:translateY(-46px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.neLogo img{width:min(17vh,118px);height:min(17vh,118px);filter:drop-shadow(0 14px 34px rgba(0,229,255,.55));animation:neFloat 2.4s ease-in-out infinite}
+@keyframes neFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+.neTitle{font-size:clamp(38px,9.5vh,74px);line-height:.92;font-weight:1000;letter-spacing:-2px;background:linear-gradient(90deg,#00f5ff,#8b5cff,#ff2fb3,#ffe45e,#00f5ff);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:neShine 2.6s linear infinite;text-shadow:none}
+@keyframes neShine{to{background-position:220% 0}}
+.neTag{position:relative;font-weight:900;letter-spacing:3px;font-size:clamp(10px,1.9vh,14px);color:#a5f3fc;text-transform:uppercase}
+.neMarquee{position:relative;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.neTrack{display:flex;gap:14px;width:max-content;padding:6px 7px;animation:neScrollL 26s linear infinite}
+.neTrack.rev{animation:neScrollR 32s linear infinite}
+@keyframes neScrollL{to{transform:translateX(-50%)}}
+@keyframes neScrollR{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.neMarquee:hover .neTrack{animation-play-state:paused}
+.neCard{width:min(38vw,190px);aspect-ratio:4/3;border-radius:20px;border:2px solid rgba(255,255,255,.32);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 16px 38px rgba(0,0,0,.5),inset 0 0 34px rgba(255,255,255,.13);position:relative;overflow:hidden;flex:none}
+.neCard:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.28) 48%,transparent 62%);transform:translateX(-130%);animation:neCardShine 3.4s ease-in-out infinite}
+@keyframes neCardShine{55%,100%{transform:translateX(130%)}}
+.neCard .e{font-size:clamp(40px,8.5vh,64px);line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:neBob 1.7s ease-in-out infinite}
+.neCard:nth-child(even) .e{animation-delay:.45s}
+@keyframes neBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.07)}}
+.neCard b{font-size:clamp(12px,2.2vh,16px);letter-spacing:.4px;text-shadow:0 2px 8px #000}
+.neCard span{font-size:clamp(10px,1.8vh,12px);font-weight:800;color:#e0f2fe;text-shadow:0 2px 8px #000}
+.neLoad{position:relative;width:min(78vw,460px);text-align:center}
+.neBar{height:16px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(0,245,255,.55);overflow:hidden;box-shadow:0 0 24px rgba(0,229,255,.35)}
+.neBar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#00f5ff,#8b5cff,#ff2fb3,#ffe45e);background-size:200% 100%;animation:neShine 1.1s linear infinite;transition:width .18s ease}
+.nePct{font-weight:1000;font-size:clamp(15px,2.6vh,20px);margin-top:7px;color:#ffe45e;text-shadow:0 0 16px rgba(255,228,94,.7)}
+.neTip{font-size:clamp(11px,2vh,14px);font-weight:700;color:#c9d6ff;min-height:1.4em}
+#neEnter{position:relative;border:0;border-radius:999px;padding:15px 38px;font-family:inherit;font-size:clamp(16px,3vh,21px);font-weight:1000;letter-spacing:1px;color:#fff;cursor:pointer;background:linear-gradient(90deg,#00e5ff,#7c4dff,#ff2fb3);box-shadow:0 12px 38px rgba(255,47,179,.5);opacity:.35;transform:scale(.94);transition:.3s}
+#neEnter.ready{opacity:1;transform:scale(1);animation:nePulse .85s ease-in-out infinite alternate}
+@keyframes nePulse{from{box-shadow:0 12px 34px rgba(255,47,179,.45)}to{box-shadow:0 12px 54px rgba(0,229,255,.85);transform:scale(1.05)}}
+.neFoot{position:relative;font-size:11px;font-weight:800;letter-spacing:2px;color:#8ea6e8;text-transform:uppercase}
+@media(max-height:540px){.neLogo img{width:64px;height:64px}.neCard{width:150px}.neTag{display:none}#neonEntrance{gap:1.4vh}}
+@media(prefers-reduced-motion:reduce){.neTrack,.neTrack.rev,.neCard .e,.neLogo img{animation-duration:60s}}
+</style>
+<div id="neonEntrance" role="dialog" aria-label="Neon Wars AR loading">
+ <div class="neStars"></div>
+ <div class="neLogo"><img src="icon-512.png" alt="Neon Wars AR"><div class="neTitle">NEON WARS AR</div><div class="neTag">16-Player Laser Battle · Endless Career ∞</div></div>
+ <div class="neMarquee" aria-hidden="true"><div class="neTrack" id="neTrack1"></div></div>
+ <div class="neMarquee" aria-hidden="true"><div class="neTrack rev" id="neTrack2"></div></div>
+ <div class="neLoad"><div class="neBar"><i id="neFill"></i></div><div class="nePct" id="nePct">LOADING… 0%</div><div class="neTip" id="neTip">Aliens loading… 👽</div></div>
+ <button id="neEnter" type="button">▶ TAP TO ENTER</button>
+ <div class="neFoot">Product of Tech Career Studio</div>
+</div>
+<script>
+(function(){
+var CARDS=[
+["👽","Big Alien","Level 5+ · 3-burst","linear-gradient(150deg,#065f46,#22c55e)"],
+["👹","Red Brute","Level 8+ · Heavy","linear-gradient(150deg,#7f1d1d,#ef4444)"],
+["👾","Stalker","Level 12+ · Fast","linear-gradient(150deg,#581c87,#a855f7)"],
+["🦑","Spitter","Level 18+ · 4-burst","linear-gradient(150deg,#164e63,#06b6d4)"],
+["🛸","Titan","Level 25+ · Huge HP","linear-gradient(150deg,#1e3a8a,#38bdf8)"],
+["👸","Alien Queen","Level 35+ · 6-burst","linear-gradient(150deg,#831843,#ec4899)"],
+["👑","Alien Boss","Every 10 levels","linear-gradient(150deg,#713f12,#f59e0b)"],
+["🗺️","Career Mode","Level 1 → ∞ No ending","linear-gradient(150deg,#4c1d95,#ff2fb3)"]];
+var CARDS2=[
+["🔫","Neon P9","Loot better guns","linear-gradient(150deg,#0f172a,#0369a1)"],
+["💣","Grenade","Boom! 💥","linear-gradient(150deg,#450a0a,#dc2626)"],
+["🧊","Gloo Wall","Instant cover","linear-gradient(150deg,#082f49,#22d3ee)"],
+["🔭","8x Scope","Sniper aim","linear-gradient(150deg,#312e81,#818cf8)"],
+["👥","16 Players","Team room code","linear-gradient(150deg,#052e16,#16a34a)"],
+["📷","AR Camera","Real-world battle","linear-gradient(150deg,#500724,#db2777)"],
+["⭐","3 Stars","Every level","linear-gradient(150deg,#422006,#eab308)"],
+["🏆","Eternal God","Top rank","linear-gradient(150deg,#3b0764,#facc15)"]];
+function fill(id,cards){var t=document.getElementById(id);if(!t)return;var html=cards.map(function(c){return '<div class="neCard" style="background:'+c[3]+'"><div class="e">'+c[0]+'</div><b>'+c[1]+'</b><span>'+c[2]+'</span></div>'}).join("");t.innerHTML=html+html;}
+fill("neTrack1",CARDS);fill("neTrack2",CARDS2);
+var TIPS=["Aliens loading… 👽","Career Level 1 ready… 🗺️","Guns polishing… 🔫","Boss crown shining… 👑","16-player room opening… 👥","Neon charging… ⚡"];
+var pct=0,ready=false,done=false,ac=null;
+function soundOn(){try{return JSON.parse(localStorage.getItem("neonwars_sound")||"true")!==false}catch(e){return true}}
+function tone(f,d,type,v,slide,delay){if(!soundOn())return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||"triangle";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.06,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function whoosh(){if(!soundOn())return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var n=ac.sampleRate*.5,buf=ac.createBuffer(1,n,ac.sampleRate),ch=buf.getChannelData(0);for(var i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);var src=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();src.buffer=buf;f.type="bandpass";g.gain.value=.14;f.frequency.setValueAtTime(320,ac.currentTime);f.frequency.exponentialRampToValueAtTime(3400,ac.currentTime+.42);src.connect(f);f.connect(g);g.connect(ac.destination);src.start()}catch(e){}}
+function jingle(){[392,523,659,784,1047,1319].forEach(function(f,i){tone(f,.24,"triangle",.075,140,i*.085)});tone(98,.55,"sine",.14,-38,.02);whoosh()}
+var fillEl=document.getElementById("neFill"),pctEl=document.getElementById("nePct"),tipEl=document.getElementById("neTip"),btn=document.getElementById("neEnter"),box=document.getElementById("neonEntrance");
+var iv=setInterval(function(){
+ pct=Math.min(100,pct+Math.ceil(Math.random()*9));
+ if(fillEl)fillEl.style.width=pct+"%";
+ if(pctEl)pctEl.textContent=(pct>=100?"READY! 🔥":"LOADING… ")+pct+"%";
+ if(tipEl)tipEl.textContent=TIPS[Math.min(TIPS.length-1,Math.floor(pct/18))];
+ if(pct>=100){clearInterval(iv);ready=true;if(btn)btn.classList.add("ready");setTimeout(function(){enter(false)},2600);}
+},150);
+function enter(withSound){
+ if(done)return;done=true;clearInterval(iv);
+ if(withSound)jingle();
+ if(box){box.classList.add("gone");setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box)},620);}
+}
+if(btn)btn.addEventListener("click",function(e){e.stopPropagation();if(ready)enter(true);else{tone(660,.09,"triangle",.05,220);}});
+if(box)box.addEventListener("pointerdown",function(){if(ready)enter(true);else tone(520,.07,"sine",.035,180);});
+})();
+</script>
+<!--/neon-entrance-v1-->
 </body></html>
