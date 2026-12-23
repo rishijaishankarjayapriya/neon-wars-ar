@@ -92,7 +92,7 @@ h1{font-size:clamp(42px,11vw,76px);line-height:.95;margin:0;background:linear-gr
 #careerWin.open{display:flex}
 #careerWin .card{text-align:center}
 #winStars{font-size:52px;letter-spacing:8px}
-</style><script>/*TCS-SAMPLE-PURGE-V2*/
+.modeRail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 14px;scrollbar-width:none}.modeRail::-webkit-scrollbar{display:none}.modeCard{flex:0 0 168px;height:118px;scroll-snap-align:start;border-radius:18px;position:relative;overflow:hidden;border:2px solid #ffffff33;color:#fff;text-align:left;padding:12px;cursor:pointer;box-shadow:0 12px 28px #0008}.modeCard b{position:absolute;left:12px;bottom:10px;font-size:18px;text-shadow:0 2px 8px #000}.modeCard i{position:absolute;right:8px;top:2px;font-size:58px;font-style:normal;filter:drop-shadow(0 8px 12px #000)}.modeCard.on{outline:3px solid #00f5ff;transform:scale(1.02)}@media(max-width:600px){.modeCard{flex-basis:142px;height:104px}}</style><script>/*TCS-SAMPLE-PURGE-V2*/
 (function(){
 var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
 "Sri Murugan Stores":1,"Sri Murugan Stores — Branch 2":1,"Salem Wholesale Mart":1,"Ponni Rice Traders":1,
@@ -178,8 +178,13 @@ try{
 </svg><h1>NEON<br>WARS AR</h1>
 <p class="sub">Enemies <b>ella pakkamum</b> varuvanga — 360° real battle! Phone turn / drag panni aim pannu, FIRE adikku, shots varumbodhu <b>COVER</b> hold pannu. Red arc = shot enga irundhu varudhu-nu kaatum. Radar-la enemies paarunga!</p>
 <div class="row" style="margin-top:14px"><button id="startNo" style="font-size:18px;padding:16px 28px">▶ PLAY NOW — FREE</button><button id="startCam" class="ghost">📷 AR CAMERA MODE</button></div><p class="small" style="margin-top:8px">No ads · Solo-ku internet thevai illa · Phone landscape-la mass-a irukkum</p><div class="legend"><span>🛸 Drone — fast</span><span>🛡️ Tank — heavy</span><span>⚡ Speeder — zigzag</span><span>🎯 Sniper — shoots you</span><span>👽 7 Alien varieties — level pogum podhu tougher!</span><span>👑 Alien Boss — every 10 levels</span></div>
-<div class="row" style="margin-top:12px"><button id="careerBtn" type="button">🗺️ CAREER MODE — ENDLESS LEVELS ∞</button></div><p class="small" id="careerSummary" style="margin-top:6px"></p>
-<div class="row" role="group" aria-label="Game mode"><button class="mode ghost on" data-mode="wave">🌊 WAVE</button><button class="mode ghost" data-mode="boss">👹 BOSS RUSH</button><button class="mode ghost" data-mode="speed">⚡ SPEED</button></div>
+<div class="modeRail" role="group" aria-label="Game mode">
+<button id="careerBtn" class="modeCard" style="background:linear-gradient(135deg,#7c3aed,#06b6d4)"><i>🗺️</i><b>CAREER ∞</b></button>
+<button class="mode modeCard on" data-mode="wave" style="background:linear-gradient(135deg,#0369a1,#22d3ee)"><i>🌊</i><b>WAVE</b></button>
+<button class="mode modeCard" data-mode="boss" style="background:linear-gradient(135deg,#991b1b,#f97316)"><i>👹</i><b>BOSS</b></button>
+<button class="mode modeCard" data-mode="speed" style="background:linear-gradient(135deg,#a16207,#facc15)"><i>⚡</i><b>SPEED</b></button>
+<button class="modeCard" onclick="document.getElementById('mpCreate')?.click()" style="background:linear-gradient(135deg,#065f46,#34d399)"><i>👥</i><b>FRIENDS</b></button>
+</div><p class="small" id="careerSummary"></p>
 <div class="mp"><p class="sub" style="margin:12px 0 4px"><b>👥 16-PLAYER TEAM ROOM (beta)</b> · room code share pannu, friends join pannuvanga — team list sync aagum, enemy battle ovvoru phone-layum thani (direct PvP innum illa)</p>
 <div class="row"><input id="mpName" maxlength="14" placeholder="Your name"><button id="mpCreate" class="ghost">🏠 CREATE ROOM</button></div>
 <div class="row"><input id="mpCode" maxlength="6" placeholder="ROOM CODE"><button id="mpJoin" class="ghost">🚪 JOIN</button><button id="mpCopy" class="ghost" style="display:none">📋 COPY CODE</button></div>
@@ -1289,4 +1294,4 @@ if(box)box.addEventListener("pointerdown",function(){if(ready)enter(true);else t
 })();
 </script>
 <!--/neon-entrance-v1-->
-</body></html>
+<script>document.addEventListener('pointerdown',e=>{try{const b=e.target.closest('button,.modeCard');if(!b)return;const AC=window.AudioContext||window.webkitAudioContext;window.__nwa=window.__nwa||new AC();const a=window.__nwa;if(a.state==='suspended')a.resume();const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='triangle';o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(990,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.13)}catch(_){}},true);</script></body></html>
