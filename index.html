@@ -73,6 +73,25 @@ h1{font-size:clamp(42px,11vw,76px);line-height:.95;margin:0;background:linear-gr
 #pickupBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom));z-index:9;display:none;background:linear-gradient(90deg,#f59e0b,#ff2fb3)}
 #ammoHud{font-size:12px}
 @media(orientation:landscape) and (max-height:540px){#utils{bottom:calc(104px + env(safe-area-inset-bottom))}#utils button{width:50px;height:50px;font-size:9px}#weaponBar{bottom:calc(8px + env(safe-area-inset-bottom))}}
+#careerBtn{background:linear-gradient(90deg,#ff2fb3,#8b5cff,#00f5ff);font-size:19px;padding:16px 30px;box-shadow:0 10px 34px rgba(255,47,179,.45)}
+#careerMap{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;background:radial-gradient(1000px 600px at 50% -10%,#2a0a5e,#050816 65%);padding:14px;overflow:hidden}
+#careerMap.open{display:flex}
+#careerHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;text-align:center}
+#careerHead h2{margin:2px 0;font-size:clamp(22px,4vw,36px);letter-spacing:1px}
+#careerStats{font-weight:800;color:#ffe45e}
+#careerPath{flex:1;overflow-y:auto;padding:18px 6px 30px;-webkit-overflow-scrolling:touch}
+.cnode{display:flex;width:100%}
+.cnode button{width:74px;height:74px;border-radius:50%;font-size:22px;font-weight:1000;position:relative;border:4px solid rgba(255,255,255,.35);background:linear-gradient(160deg,#123a8f,#5b21b6);color:#fff;box-shadow:0 8px 24px rgba(0,245,255,.35)}
+.cnode button small{display:block;font-size:11px;color:#ffe45e;letter-spacing:1px}
+.cnode.locked button{background:#1a2038;color:#5b6b8c;box-shadow:none}
+.cnode.done button{background:linear-gradient(160deg,#059669,#0ea5e9)}
+.cnode.current button{outline:4px solid #ffe45e;animation:cpulse 1.2s infinite alternate}
+@keyframes cpulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+.cstars{text-align:center;color:#ffe45e;font-size:14px;min-height:18px;font-weight:900}
+#careerWin{position:fixed;inset:0;z-index:31;display:none;align-items:center;justify-content:center;background:rgba(3,5,20,.72);padding:16px}
+#careerWin.open{display:flex}
+#careerWin .card{text-align:center}
+#winStars{font-size:52px;letter-spacing:8px}
 </style><script>/*TCS-SAMPLE-PURGE-V2*/
 (function(){
 var NAMES={"Meena Akka":1,"Rajendran Anna":1,"Priya Madam":1,"Kumar (Tea Stall)":1,"Selvi Amma":1,
@@ -158,7 +177,8 @@ try{
 <g fill="#fef08a"><path d="M116 128l7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/><path d="M398 112l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/></g>
 </svg><h1>NEON<br>WARS AR</h1>
 <p class="sub">Enemies <b>ella pakkamum</b> varuvanga — 360° real battle! Phone turn / drag panni aim pannu, FIRE adikku, shots varumbodhu <b>COVER</b> hold pannu. Red arc = shot enga irundhu varudhu-nu kaatum. Radar-la enemies paarunga!</p>
-<div class="row" style="margin-top:14px"><button id="startNo" style="font-size:18px;padding:16px 28px">▶ PLAY NOW — FREE</button><button id="startCam" class="ghost">📷 AR CAMERA MODE</button></div><p class="small" style="margin-top:8px">No login · No ads · Solo-ku internet thevai illa · Phone landscape-la mass-a irukkum</p><div class="legend"><span>🛸 Drone — fast</span><span>🛡️ Tank — heavy</span><span>⚡ Speeder — zigzag</span><span>🎯 Sniper — shoots you</span></div>
+<div class="row" style="margin-top:14px"><button id="startNo" style="font-size:18px;padding:16px 28px">▶ PLAY NOW — FREE</button><button id="startCam" class="ghost">📷 AR CAMERA MODE</button></div><p class="small" style="margin-top:8px">No ads · Solo-ku internet thevai illa · Phone landscape-la mass-a irukkum</p><div class="legend"><span>🛸 Drone — fast</span><span>🛡️ Tank — heavy</span><span>⚡ Speeder — zigzag</span><span>🎯 Sniper — shoots you</span></div>
+<div class="row" style="margin-top:12px"><button id="careerBtn" type="button">🗺️ CAREER MODE — ENDLESS LEVELS ∞</button></div><p class="small" id="careerSummary" style="margin-top:6px"></p>
 <div class="row" role="group" aria-label="Game mode"><button class="mode ghost on" data-mode="wave">🌊 WAVE</button><button class="mode ghost" data-mode="boss">👹 BOSS RUSH</button><button class="mode ghost" data-mode="speed">⚡ SPEED</button></div>
 <div class="mp"><p class="sub" style="margin:12px 0 4px"><b>👥 16-PLAYER TEAM ROOM (beta)</b> · room code share pannu, friends join pannuvanga — team list sync aagum, enemy battle ovvoru phone-layum thani (direct PvP innum illa)</p>
 <div class="row"><input id="mpName" maxlength="14" placeholder="Your name"><button id="mpCreate" class="ghost">🏠 CREATE ROOM</button></div>
@@ -172,10 +192,12 @@ document.getElementById('shareScore').onclick=function(){var b=0;try{b=JSON.pars
 document.getElementById('resetBest').onclick=function(){var old=0;try{old=JSON.parse(localStorage.getItem('neonwars_best')||'0')}catch(e){}if(!old){if(window.tcsToast)tcsToast('No best score yet — play first!');return}var doReset=function(){try{localStorage.setItem('neonwars_best','0');best=0}catch(e){}document.getElementById('best').textContent='🏆 Best: 0 · Score save aagum, login pannanum';if(window.tcsUndo)tcsUndo('Best score reset',function(){try{localStorage.setItem('neonwars_best',JSON.stringify(old));best=old}catch(e){}document.getElementById('best').textContent='🏆 Best: '+old+' · Score save aagum, login pannanum'})};if(window.tcsConfirmDelete)tcsConfirmDelete('your best score ('+old+')',doReset);else if(confirm('Reset best score?'))doReset()};
 </script>
 
-<p class="small">Default <b>Neon P9 pistol</b> • Loot crates-la better guns pickup pannu • ADS scope 2x/4x/6x/8x • Grenade 💣 Smoke 💨 Gloo wall 🧊 • Reload 🔄 • Drag / gyro = turn &amp; aim • Hold COVER = shield • Health auto-regen (damage illama konja neram) • Camera / gyro illanaalum <b>ella phone-layum</b> velayadalam • No login • No ads • No in-app purchase • Solo-ku internet thevai illa, team room-ku internet venum</p>
+<p class="small">Default <b>Neon P9 pistol</b> • Loot crates-la better guns pickup pannu • ADS scope 2x/4x/6x/8x • Grenade 💣 Smoke 💨 Gloo wall 🧊 • Reload 🔄 • Drag / gyro = turn &amp; aim • Hold COVER = shield • Health auto-regen (damage illama konja neram) • Camera / gyro illanaalum <b>ella phone-layum</b> velayadalam • No ads • No in-app purchase • Solo-ku internet thevai illa, team room-ku internet venum</p>
 <p class="notice">⚠️ Safety: clear safe space-la velayadu, nadakkum podhu screen mattum paakatha. Flashing effects irukku — sensitive-na CALM mode use pannu. 🔒 Privacy: camera video phone-laye dhaan, upload/record aagadhu; location collect panna maatom.</p>
 <div class="row"><button id="calmBtn" class="ghost">🌙 CALM / BATTERY SAVER: OFF</button></div>
 <p class="small">© 2026 Tech Career Studio. Product of Tech Career Studio.</p></div></div>
+<div id="careerMap" role="dialog" aria-label="Career map"><div id="careerHead"><button id="careerClose" class="ghost" type="button">⬅ MENU</button><div><h2>🗺️ CAREER — NO ENDING ∞</h2><div id="careerStats"></div><div class="small">Level mudicha next level unlock aagum — Candy Crush maari mudive illa! Boss level every 10 levels 👹</div></div><button id="careerContinue" type="button">▶ CONTINUE</button></div><div id="careerPath"></div></div>
+<div id="careerWin" role="dialog" aria-label="Level complete"><div class="card"><h2 id="winTitle" style="font-size:34px;margin:4px 0">LEVEL COMPLETE! 🎉</h2><div id="winStars">⭐⭐⭐</div><p class="sub" id="winText"></p><p class="sub" id="winUnlock" style="color:#ffe45e;font-weight:900"></p><div class="row"><button id="winNext" type="button" style="font-size:18px;padding:15px 26px">▶ NEXT LEVEL</button><button id="winReplay" class="ghost" type="button">🔁 REPLAY</button><button id="winMap" class="ghost" type="button">🗺️ MAP</button></div></div></div>
 <div id="rotate"><div><div class="phone">📱</div><h2>PHONE THIRUPPU DA! 🔄</h2><p class="sub">Neon Wars AR <b>landscape mode</b>-la dhaan mass-a irukkum — Free Fire maari phone-a side-la thiruppu!</p><div class="row"><button id="goLand">🔄 FULLSCREEN LANDSCAPE</button></div></div></div>
 <script>
 'use strict';
@@ -262,14 +284,65 @@ addEventListener('orientationchange',()=>setTimeout(resize,120));
 if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(resize,120));
 $('sound').textContent=soundOn?'🔊':'🔇';$('best').textContent='🏆 Best: '+best+' · Score save aagum, login pannanum';$('sound').onclick=e=>{soundOn=!soundOn;store.set('sound',soundOn);e.target.textContent=soundOn?'🔊':'🔇';if(soundOn){sfx.click();if(playing)startAmbient()}else stopAmbient()};
 function msg(t,ms){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',ms||1700)}
+
+// ===== CAREER MODE — endless levels, no ending (Candy Crush style) =====
+let career=store.get('career',{unlocked:1,stars:{},coins:0,xp:0});
+if(!career||typeof career!=='object')career={unlocked:1,stars:{},coins:0,xp:0};
+career.stars=career.stars||{};career.unlocked=Math.max(1,career.unlocked|0||1);career.coins|=0;career.xp|=0;
+let careerLevel=1;
+const CAREER_THEMES=['Neon City','Cyber Desert','Void Station','Plasma Jungle','Crystal Caves','Solar Fortress','Abyss Reef','Storm Peaks','Quantum Rift','Eternal Core'];
+const CAREER_UNLOCKS={3:{gun:'smg',label:'⚡ Volt-9 SMG unlock!'},5:{label:'💣 +1 Grenade every level!'},6:{gun:'rifle',label:'🎯 Pulse AR unlock!'},8:{label:'🛡️ Shield 150 unlock!'},10:{gun:'shotgun',label:'💥 Scatter-12 unlock!'},12:{label:'💨 +1 Smoke every level!'},15:{gun:'sniper',label:'🔭 Longshot X unlock!'},18:{label:'🧊 +1 Gloo wall every level!'},25:{gun:'lmg',label:'👑 Titan-100 LMG unlock!'}};
+function careerSpec(L){const boss=L%10===0;return{level:L,boss,chapter:Math.floor((L-1)/10)+1,theme:CAREER_THEMES[Math.floor((L-1)/10)%CAREER_THEMES.length],
+ enemies:boss?10+Math.min(20,L):7+((L-1)%10)*2+Math.min(14,Math.floor(L/2)),
+ hpMul:1+Math.sqrt(L-1)*.55,speedMul:1+Math.min(1.1,(L-1)*.03),dmgMul:1+Math.min(1.6,(L-1)*.05)}}
+function careerGuns(){const g=['pistol'];for(const k in CAREER_UNLOCKS){const u=CAREER_UNLOCKS[k];if(u.gun&&career.unlocked>+k)g.push(u.gun)}return g}
+function careerRank(){const r=['Rookie','Fighter','Warrior','Hunter','Champion','Master','Grandmaster','Legend','Mythic','Eternal God'];return r[Math.min(r.length-1,Math.floor((career.unlocked-1)/10))]}
+function saveCareer(){store.set('career',career);paintCareerSummary()}
+function paintCareerSummary(){const el=$('careerSummary');if(el)el.innerHTML='🏅 Rank: <b>'+careerRank()+'</b> · Level <b>'+career.unlocked+'</b> ready · ⭐ '+Object.values(career.stars).reduce((a,b)=>a+b,0)+' · 🪙 '+career.coins+' · XP '+career.xp+' — mudive illa, level level-a poite irukkalam ∞'}
+function paintCareerMap(){const top=career.unlocked+14;let h='';
+ for(let L=top;L>=1;L--){const locked=L>career.unlocked,done=!!career.stars[L],cur=L===career.unlocked,spec=careerSpec(L);
+  const off=[50,68,82,68,50,32,18,32][(L-1)%8];
+  h+='<div class="cnode '+(locked?'locked':'')+(done?' done':'')+(cur?' current':'')+'" style="justify-content:flex-start;padding-left:calc('+off+'% - 37px)"><div><button type="button" data-level="'+L+'" '+(locked?'disabled':'')+' aria-label="Level '+L+(locked?' locked':'')+'">'+(locked?'🔒':spec.boss?'👹':L)+'<small>'+(spec.boss?'BOSS':'LV '+L)+'</small></button><div class="cstars">'+(done?'⭐'.repeat(career.stars[L]):'')+'</div></div></div>';
+  if(L%10===1&&L>1)h+='<p class="small" style="text-align:center;color:#8be9ff;font-weight:900">— Chapter '+spec.chapter+': '+spec.theme+' —</p>';}
+ h+='<p class="small" style="text-align:center;color:#ffe45e;font-weight:900">∞ Innum levels varum… NO ENDING! Level '+career.unlocked+' mudicha Level '+(career.unlocked+1)+' automatic-a create aagum ∞</p>';
+ $('careerPath').innerHTML=h;
+ $('careerStats').textContent='🏅 '+careerRank()+' · ⭐ '+Object.values(career.stars).reduce((a,b)=>a+b,0)+' · 🪙 '+career.coins+' coins · XP '+career.xp;
+ document.querySelectorAll('#careerPath button[data-level]').forEach(b=>b.onclick=()=>{sfx.click();startCareer(+b.dataset.level)});
+ const cur=document.querySelector('#careerPath .current');if(cur)setTimeout(()=>cur.scrollIntoView({block:'center'}),60)}
+function openCareerMap(){$('careerWin').classList.remove('open');paintCareerMap();$('careerMap').classList.add('open')}
+function startCareer(L){careerLevel=Math.max(1,L|0);mode='career';document.querySelectorAll('.mode').forEach(o=>o.classList.remove('on'));
+ $('careerMap').classList.remove('open');$('careerWin').classList.remove('open');start(false)}
+function careerWin(){playing=false;paused=false;stopAmbient();sfx.clear();
+ const stars=hp>=140?3:hp>=80?2:1,first=!career.stars[careerLevel];
+ career.stars[careerLevel]=Math.max(career.stars[careerLevel]||0,stars);
+ const coins=Math.round((20+careerLevel*2+stars*10)*(first?1:.4)),xp=10+careerLevel+stars*5;
+ career.coins+=coins;career.xp+=xp;career.unlocked=Math.max(career.unlocked,careerLevel+1);saveCareer();
+ if(score>best){best=score;store.set('best',best)}
+ if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;$('cam').style.display='none';$('bg').style.display='block'}
+ ['pauseBtn','centerBtn','bars','utils','weaponBar','pickupBtn','fire','cover','cross'].forEach(id=>$(id).style.display='none');ads=false;zoom=1;setCover(false);
+ const spec=careerSpec(careerLevel),un=CAREER_UNLOCKS[careerLevel];
+ $('winTitle').textContent=(spec.boss?'👹 BOSS DOWN! ':'🎉 ')+'LEVEL '+careerLevel+' COMPLETE!';
+ $('winStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+ $('winText').innerHTML='Score <b>'+score+'</b> · Kills '+kills+' · HP '+Math.round(hp)+'<br>🪙 +'+coins+' coins · XP +'+xp+' · Next: <b>Level '+(careerLevel+1)+'</b> unlock aachu ∞';
+ $('winUnlock').textContent=un?('🎁 UNLOCK: '+un.label):'';
+ $('winNext').textContent='▶ LEVEL '+(careerLevel+1);
+ $('careerWin').classList.add('open')}
+$('careerBtn').onclick=()=>{sfx.click();openCareerMap()};
+$('careerClose').onclick=()=>{sfx.click();$('careerMap').classList.remove('open');$('menu').style.display='flex'};
+$('careerContinue').onclick=()=>{sfx.click();startCareer(career.unlocked)};
+$('winNext').onclick=()=>startCareer(careerLevel+1);
+$('winReplay').onclick=()=>startCareer(careerLevel);
+$('winMap').onclick=()=>{sfx.click();openCareerMap()};
+paintCareerSummary();
+
 async function start(useCam){sfx.start();goLandscape();
  if(useCam){try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});camStream=s;$('cam').srcObject=s;$('cam').style.display='block';$('bg').style.display='none'}catch(e){msg('Camera illa — No-camera mode!')}}
  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
  if(!gyroBound){gyroBound=true;addEventListener('deviceorientation',e=>{if(e.alpha!==null&&e.alpha!==undefined){gyro=true;if(baseYaw===null)baseYaw=e.alpha;yaw=angDiff(baseYaw-e.alpha);pitch=clamp(((e.beta||45)-45)/40,-1,1)}})}
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){} $('menu').style.display='none';$('pauseBtn').style.display='block';$('centerBtn').style.display='block';$('fire').style.display='block';$('cover').style.display='block';$('bars').style.display='block';$('cross').style.display='block';
  playing=true;paused=false;mpPaint();startAmbient();score=0;wave=0;hp=200;shield=100;kills=0;weaponLv=1;combo=0;enemies=[];parts=[];shots=[];lasers=[];rings=[];indicators=[];
- gunId='pistol';owned=['pistol'];ammo={};Object.keys(GUNS).forEach(id=>ammo[id]={mag:GUNS[id].mag,reserve:GUNS[id].reserve});
- grenades=3;smokes=2;gloos=3;crates=[];throwables=[];smokeUntil=0;glooUntil=0;glooHp=0;crateT=5;ads=false;zoom=1;reloadingUntil=0;
+ gunId='pistol';owned=mode==='career'?careerGuns():['pistol'];ammo={};Object.keys(GUNS).forEach(id=>ammo[id]={mag:GUNS[id].mag,reserve:GUNS[id].reserve});
+ grenades=3+(mode==='career'&&career.unlocked>5?1:0);smokes=2+(mode==='career'&&career.unlocked>12?1:0);gloos=3+(mode==='career'&&career.unlocked>18?1:0);if(mode==='career'&&career.unlocked>8)shield=150;crates=[];throwables=[];smokeUntil=0;glooUntil=0;glooHp=0;crateT=5;ads=false;zoom=1;reloadingUntil=0;
  $('utils').style.display='flex';$('weaponBar').style.display='flex';paintWeapons();nextWave();update(true);
 }
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(o=>o.classList.toggle('on',o===b));sfx.click()});
@@ -282,7 +355,7 @@ addEventListener('blur',()=>setPaused(true));
 addEventListener('contextmenu',e=>e.preventDefault());
 $('centerBtn').onclick=()=>{baseYaw=null;yaw=0;pitch=0;msg('🎯 Aim center aachu!',900);sfx.click()};
 $('startCam').onclick=()=>start(true);$('startNo').onclick=()=>start(false);
-function nextWave(){wave++;toSpawn=mode==='boss'?4+wave*2:mode==='speed'?7+wave*4:5+wave*3;spawnT=.4;betweenT=0;msg('🌊 WAVE '+wave+' — '+toSpawn+' enemies!',2000);sfx.wave();update()}
+function nextWave(){if(mode==='career'){wave=careerLevel;const sp=careerSpec(careerLevel);toSpawn=sp.enemies;spawnT=.4;betweenT=0;msg((sp.boss?'👹 BOSS LEVEL ':'🗺️ LEVEL ')+careerLevel+' · '+sp.theme+' — '+toSpawn+' enemies!',2400);sfx.wave();update();return}wave++;toSpawn=mode==='boss'?4+wave*2:mode==='speed'?7+wave*4:5+wave*3;spawnT=.4;betweenT=0;msg('🌊 WAVE '+wave+' — '+toSpawn+' enemies!',2000);sfx.wave();update()}
 function gun(){return GUNS[gunId]}
 function paintWeapons(){$('weaponBar').innerHTML=owned.map(id=>'<button data-gun="'+id+'" class="'+(id===gunId?'on':'')+'">'+GUNS[id].icon+' '+GUNS[id].name+'</button>').join('');
  document.querySelectorAll('#weaponBar button').forEach(b=>b.onclick=()=>switchGun(b.dataset.gun));
@@ -302,9 +375,9 @@ function update(force){const a=ammo[gunId]||{mag:12,reserve:Infinity};
 c.addEventListener('pointerdown',e=>{touchX=e.clientX;touchY=e.clientY});
 c.addEventListener('pointermove',e=>{if(touchX!==null){yaw=angDiff(yaw-(e.clientX-touchX)*.22/zoom);pitch=clamp(pitch+(e.clientY-touchY)/220,-1,1);touchX=e.clientX;touchY=e.clientY}});
 addEventListener('pointerup',()=>touchX=null);addEventListener('pointercancel',()=>touchX=null);
-function pickType(){const r=Math.random();if(mode==='boss'&&r<.45)return'tank';if(mode==='speed'&&r<.55)return'speeder';if(wave>=2&&r<.16)return'tank';if(wave>=1&&r<.38)return'sniper';if(r<.62)return'speeder';return'drone'}
+function pickType(){const r=Math.random();if(mode==='career'){const L=careerLevel;if(L%10===0&&r<.4)return'tank';if(L>=4&&r<.18)return'sniper';if(L>=2&&r<.42)return'speeder';if(L>=7&&r<.55)return'tank';return'drone'}if(mode==='boss'&&r<.45)return'tank';if(mode==='speed'&&r<.55)return'speeder';if(wave>=2&&r<.16)return'tank';if(wave>=1&&r<.38)return'sniper';if(r<.62)return'speeder';return'drone'}
 function spawnEnemy(){let type=pickType();if(mode==='wave'&&wave%5===0&&toSpawn===1)type='tank';const t=TYPES[type];
- enemies.push({type,bearing:Math.random()*360,dist:95+Math.random()*25,hp:t.hp+Math.floor(wave/4),maxhp:t.hp+Math.floor(wave/4),t:Math.random()*9,shootT:1.6+Math.random()*2,charge:0,hitFlash:0,strafe:(Math.random()-.5)*6})}
+ const _hp=mode==='career'?Math.max(1,Math.round(t.hp*careerSpec(careerLevel).hpMul)):t.hp+Math.floor(wave/4);enemies.push({type,bearing:Math.random()*360,dist:95+Math.random()*25,hp:_hp,maxhp:_hp,t:Math.random()*9,shootT:1.6+Math.random()*2,charge:0,hitFlash:0,strafe:(Math.random()-.5)*6})}
 function project(e){const d=angDiff(e.bearing-yaw),fov=72/zoom,scale=900/Math.max(6,e.dist);
  return{d,visible:Math.abs(d)<fov+8,px:W/2+(d/fov)*(W*.62),py:H/2+(H*.02+pitch*H*.22+(42-e.dist)*1.1)*Math.min(2.2,zoom*.75)+Math.sin(now*2.4+e.t)*Math.min(14,scale*.12),r:clamp(46*scale/9*TYPES[e.type].size*Math.pow(zoom,.55),7,260),scale}}
 function burst(px,py,hue,big){const n=calm?(big?18:8):(big?46:20);for(let i=0;i<n&&parts.length<(calm?160:420);i++){const a=Math.random()*7,sp=(Math.random()*.9+.2)*(big?11:6);
@@ -422,7 +495,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/10
   msg('💣 GRENADE BLAST!',1000);return false});if(innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches)return;
  // spawning / waves
  if(toSpawn>0){spawnT-=dt;if(spawnT<=0&&enemies.length<9){spawnEnemy();sfx.spawn();toSpawn--;spawnT=Math.max(.55,1.7-wave*.12);update()}}
- else if(enemies.length===0){betweenT+=dt;if(betweenT>2.2){sfx.clear();hp=clamp(hp+40,0,200);shield=100;grenades=Math.min(5,grenades+1);smokes=Math.min(4,smokes+1);gloos=Math.min(5,gloos+1);paintWeapons();nextWave()}}
+ else if(enemies.length===0){betweenT+=dt;if(betweenT>2.2){if(mode==='career'){careerWin();return}sfx.clear();hp=clamp(hp+40,0,200);shield=100;grenades=Math.min(5,grenades+1);smokes=Math.min(4,smokes+1);gloos=Math.min(5,gloos+1);paintWeapons();nextWave()}}
  // health regen after 4s without damage; shield regen when not covering
  if(now-lastHurt>4&&hp>0&&hp<200){hp=clamp(hp+14*dt,0,200);$('regen').textContent='(+ regen)'}else $('regen').textContent='';
  if(covering){shield=Math.max(0,shield-16*dt);if(shield<=0)setCover(false)}else shield=clamp(shield+11*dt,0,100);
@@ -510,7 +583,7 @@ function gameOver(){playing=false;paused=false;stopAmbient();
  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;$('cam').style.display='none';$('bg').style.display='block'}
  $('pauseBtn').style.display='none';$('centerBtn').style.display='none';$('bars').style.display='none';$('utils').style.display='none';$('weaponBar').style.display='none';$('pickupBtn').style.display='none';ads=false;zoom=1;sfx.gameOver();setCover(false);$('fire').style.display='none';$('cover').style.display='none';$('cross').style.display='none';$('menu').style.display='flex';
  document.querySelector('h1').innerHTML='GAME<br>OVER';
- document.querySelector('.sub').innerHTML='Score: <b>'+score+'</b> • Wave '+wave+'<br>Again velayadalam vaa da! 🔥';$('startNo').textContent='▶ PLAY AGAIN — FREE';$('startCam').textContent='📷 PLAY AGAIN (AR)'}
+ document.querySelector('.sub').innerHTML='Score: <b>'+score+'</b> • Wave '+wave+'<br>Again velayadalam vaa da! 🔥';$('startNo').textContent=mode==='career'?('▶ RETRY LEVEL '+careerLevel):'▶ PLAY AGAIN — FREE';if(mode==='career')$('startNo').onclick=()=>startCareer(careerLevel);else $('startNo').onclick=()=>start(false);$('startCam').textContent='📷 PLAY AGAIN (AR)'}
 
 // ===== 16-player P2P team room (PeerJS free signaling, data peer-to-peer, zero server cost) =====
 let peer=null,mpHost=false,mpConns=new Map(),mpRoster=new Map(),mpCode='',mpDemo=false,mpHealCd=0;
