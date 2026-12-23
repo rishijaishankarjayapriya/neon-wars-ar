@@ -155,7 +155,7 @@ try{
 <div id="bg"></div><video id="cam" autoplay playsinline muted></video><canvas id="game"></canvas><div id="vignette"></div><div id="cross"></div><div id="msg"></div>
 <div class="hud"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">WAVE <span id="wave">1</span> · 👾 <span id="left">0</span></div><div class="pill">❤️ <span id="lives">200</span>/200</div><div class="pill" id="ammoHud">🔫 <span id="weapon">Neon P9 · 12/∞</span></div><button id="sound" class="ghost" style="padding:8px 13px">🔊</button></div>
 <div id="bars"><div class="blabel">❤️ HEALTH <span id="regen"></span></div><div class="bar"><div id="hp" style="width:100%"></div></div><div class="blabel" style="margin-top:7px">🛡️ SHIELD / COVER</div><div class="bar"><div id="shield" style="width:100%"></div></div></div>
-<div id="team"></div><button id="healBtn">💚 HEAL TEAM</button><button id="pauseBtn" class="ghost" aria-label="Pause game">⏸ PAUSE</button><button id="centerBtn" class="ghost" aria-label="Recalibrate aim">🎯 CENTER</button><div id="paused"><div class="card"><h2>⏸ PAUSED</h2><div class="row"><button id="resumeBtn">▶ RESUME</button></div></div></div><button id="cover">🛡️<br>COVER</button><button id="fire">FIRE 🔥</button>
+<div id="team"></div><button id="healBtn">💚 HEAL TEAM</button><button id="pauseBtn" class="ghost" aria-label="Pause game">⏸ PAUSE</button><button id="centerBtn" class="ghost" aria-label="Recalibrate aim">🎯 CENTER</button><div id="paused"><div class="card"><h2>⏸ PAUSED</h2><div class="row"><button id="resumeBtn">▶ RESUME</button></div><div class="row"><button id="exitBtn" class="ghost">🏠 EXIT TO MENU</button><button id="pgBtn2" class="ghost">🎮 PLAY GAMES</button></div><div class="row"><a href="https://rishijaishankarjayapriya.github.io/tech-career-studio/products.html" target="_blank" rel="noopener"><button class="ghost" type="button">🕹️ MORE GAMES</button></a></div></div></div><button id="cover">🛡️<br>COVER</button><button id="fire">FIRE 🔥</button>
 <div id="utils"><button id="adsBtn">🔭<br>ADS</button><button id="scopeBtn">2x<br>SCOPE</button><button id="grenadeBtn">💣<br><span id="grenadeN">3</span></button><button id="smokeBtn">💨<br><span id="smokeN">2</span></button><button id="glooBtn">🧊<br>GLOO <span id="glooN">3</span></button><button id="reloadBtn">🔄<br>RELOAD</button></div>
 <div id="weaponBar"></div><button id="pickupBtn">🎁 PICK UP</button>
 <div id="menu"><div class="card"><svg width="104" height="104" role="img" aria-label="Neon Wars AR logo" style="filter:drop-shadow(0 12px 28px rgba(0,229,255,.45))" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -196,12 +196,50 @@ document.getElementById('resetBest').onclick=function(){var old=0;try{old=JSON.p
 </script>
 
 <div class="row"><button id="calmBtn" class="ghost">🌙 CALM: OFF</button></div>
-<div class="row"><button id="helpBtn" class="ghost" type="button">❓ HELP</button><button id="aboutBtn" class="ghost" type="button">ℹ️ ABOUT</button></div>
+<div class="row"><button id="pgBtn" class="ghost" type="button">🎮 PLAY GAMES</button><button id="helpBtn" class="ghost" type="button">❓ HELP</button><button id="aboutBtn" class="ghost" type="button">ℹ️ ABOUT</button></div>
 <div id="helpBox" class="infoBox" role="dialog" aria-label="Help"><div class="card"><h2>❓ HELP</h2><p class="sub">🎯 Drag anywhere to aim — swipe left / right for full 360°, no need to turn your phone<br>🔥 FIRE = shoot · 🛡️ COVER hold = shield<br>🔭 ADS scope · 💣 Grenade · 💨 Smoke · 🧊 Gloo<br>🎁 Loot crate = better gun · 🔄 Reload<br>🗺️ Career Level 1 → ∞ · 👑 Boss every 10<br>👥 Room code share = friends join<br>📷 AR camera optional — plays on every phone</p><p class="notice">⚠️ Play in a safe space. If flashing affects you, use 🌙 CALM mode.</p><div class="row"><button class="infoClose" type="button">✕ CLOSE</button></div></div></div>
 <div id="aboutBox" class="infoBox" role="dialog" aria-label="About Tech Career Studio"><div class="card"><h2>ℹ️ TECH CAREER STUDIO</h2><p class="sub">Neon Wars AR — Product of <b>Tech Career Studio</b>, Salem.<br>Courses · Internships · Projects · Apps · Games</p><p class="small">🔒 Camera video stays on your phone — never uploaded or recorded. We do not collect location. No ads · No in-app purchases.</p><p class="small">© 2026 Tech Career Studio. Product of Tech Career Studio.</p><div class="row"><button class="infoClose" type="button">✕ CLOSE</button></div></div></div>
 <style>.infoBox{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(3,4,15,.82);padding:16px}.infoBox.open{display:flex}.infoBox .card{max-width:480px;width:100%;text-align:left}.infoBox h2{margin:4px 0 10px}</style>
 <script>document.getElementById('helpBtn').onclick=function(){document.getElementById('helpBox').classList.add('open')};document.getElementById('aboutBtn').onclick=function(){document.getElementById('aboutBox').classList.add('open')};document.querySelectorAll('.infoClose').forEach(function(b){b.onclick=function(){b.closest('.infoBox').classList.remove('open')}});document.querySelectorAll('.infoBox').forEach(function(b){b.addEventListener('click',function(e){if(e.target===b)b.classList.remove('open')})});</script>
 <p class="small">© 2026 Tech Career Studio</p></div></div>
+<div id="pgBox" class="infoBox" role="dialog" aria-label="Play Games"><div class="card" style="max-height:92vh;overflow:auto"><h2>🎮 PLAY GAMES</h2><p class="sub" id="pgStatus"></p><div id="pgBody"></div><div class="row"><button id="pgSign" type="button">🎮 SIGN IN</button><button class="infoClose" type="button">✕ CLOSE</button></div></div></div>
+<script>
+(function(){
+var ACH=[["first_blood","🩸 First Blood","Kill 1 enemy",function(st){return st.kills>=1}],
+["hunter10","🎯 Hunter","Kill 10 enemies",function(st){return st.kills>=10}],
+["hunter100","👽 Alien Hunter","Kill 100 enemies",function(st){return st.kills>=100}],
+["hunter1000","👑 Legend","Kill 1000 enemies",function(st){return st.kills>=1000}],
+["score1000","⭐ Rising Star","Best score 1,000",function(st){return st.best>=1000}],
+["score10000","🌟 Superstar","Best score 10,000",function(st){return st.best>=10000}],
+["career10","🗺️ Explorer","Reach Career Level 10",function(st){return st.career>=10}],
+["career25","🚀 Voyager","Reach Career Level 25",function(st){return st.career>=25}],
+["games10","🎮 Regular","Play 10 games",function(st){return st.games>=10}]];
+function load(k,d){try{var v=JSON.parse(localStorage.getItem("neonwars_"+k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem("neonwars_"+k,JSON.stringify(v))}catch(e){}}
+function stats(){var c=load("career",{});return{kills:load("pg_kills",0),games:load("pg_games",0),best:load("best",0),career:(c&&c.unlocked)||1}}
+function bridge(){return window.PlayGamesBridge||window.AndroidPlayGames||null}
+function queue(item){var q=load("pg_queue",[]);q.push(item);save("pg_queue",q.slice(-50))}
+function flush(){var b=bridge();if(!b)return;var q=load("pg_queue",[]);q.forEach(function(it){try{if(it.t==="score"&&b.submitScore)b.submitScore(it.v);if(it.t==="ach"&&b.unlockAchievement)b.unlockAchievement(it.v)}catch(e){}});save("pg_queue",[])}
+window.PG={addKill:function(n){save("pg_kills",load("pg_kills",0)+(n||1));check()},
+gamePlayed:function(){save("pg_games",load("pg_games",0)+1);check()},
+submitScore:function(v){var b=bridge();if(b&&b.submitScore){try{b.submitScore(v)}catch(e){queue({t:"score",v:v})}}else queue({t:"score",v:v});check()}};
+function check(){var st=stats(),un=load("pg_ach",[]),changed=false;
+ ACH.forEach(function(a){if(a[3](st)&&un.indexOf(a[0])<0){un.push(a[0]);changed=true;var b=bridge();
+  if(b&&b.unlockAchievement){try{b.unlockAchievement(a[0])}catch(e){queue({t:"ach",v:a[0]})}}else queue({t:"ach",v:a[0]});
+  if(window.tcsToast)tcsToast("🏆 Achievement: "+a[1])}});
+ if(changed)save("pg_ach",un);flush()}
+function paint(){var st=stats(),un=load("pg_ach",[]),b=bridge();
+ document.getElementById("pgStatus").innerHTML=b?"✅ Google Play Games connected (Android app)":"🌐 Web profile — achievements & score save here. Google Play Games sign-in works in the Android app; progress syncs when you play there.";
+ document.getElementById("pgSign").style.display=b?"":"none";
+ document.getElementById("pgBody").innerHTML="<p class=\"sub\">🏆 Best score: <b>"+st.best+"</b> · 👽 Kills: <b>"+st.kills+"</b> · 🎮 Games: <b>"+st.games+"</b> · 🗺️ Career: <b>Level "+st.career+"</b></p>"+
+ ACH.map(function(a){var got=un.indexOf(a[0])>=0;return "<p class=\"sub\" style=\"opacity:"+(got?1:.45)+"\">"+(got?"✅":"🔒")+" <b>"+a[1]+"</b> — "+a[2]+"</p>"}).join("")}
+function open(){check();paint();document.getElementById("pgBox").classList.add("open")}
+["pgBtn","pgBtn2"].forEach(function(id){var el=document.getElementById(id);if(el)el.onclick=open});
+document.getElementById("pgSign").onclick=function(){var b=bridge();if(b&&b.signIn)try{b.signIn()}catch(e){}setTimeout(paint,800)};
+document.querySelectorAll("#pgBox .infoClose").forEach(function(x){x.onclick=function(){document.getElementById("pgBox").classList.remove("open")}});
+check();
+})();
+</script>
 <div id="careerMap" role="dialog" aria-label="Career map"><div id="careerHead"><button id="careerClose" class="ghost" type="button">⬅ MENU</button><div><h2>🗺️ CAREER — NO ENDING ∞</h2><div id="careerStats"></div></div><button id="careerContinue" type="button">▶ CONTINUE</button></div><div id="careerPath"></div></div>
 <div id="careerWin" role="dialog" aria-label="Level complete"><div class="card"><h2 id="winTitle" style="font-size:34px;margin:4px 0">LEVEL COMPLETE! 🎉</h2><div id="winStars">⭐⭐⭐</div><p class="sub" id="winText"></p><p class="sub" id="winUnlock" style="color:#ffe45e;font-weight:900"></p><div class="row"><button id="winNext" type="button" style="font-size:18px;padding:15px 26px">▶ NEXT LEVEL</button><button id="winReplay" class="ghost" type="button">🔁 REPLAY</button><button id="winMap" class="ghost" type="button">🗺️ MAP</button></div></div></div>
 <div id="rotate"><div><div class="phone">📱</div><h2>PHONE THIRUPPU DA! 🔄</h2><div class="row"><button id="goLand">🔄 FULLSCREEN LANDSCAPE</button></div></div></div>
@@ -327,7 +365,7 @@ function paintCareerMap(){const top=career.unlocked+14;let h='';
 function openCareerMap(){$('careerWin').classList.remove('open');paintCareerMap();$('careerMap').classList.add('open')}
 function startCareer(L){careerLevel=Math.max(1,L|0);mode='career';document.querySelectorAll('.mode').forEach(o=>o.classList.remove('on'));
  $('careerMap').classList.remove('open');$('careerWin').classList.remove('open');start(false)}
-function careerWin(){playing=false;paused=false;stopAmbient();sfx.clear();
+function careerWin(){if(window.PG){PG.gamePlayed();PG.submitScore(score)}playing=false;paused=false;stopAmbient();sfx.clear();
  const stars=hp>=140?3:hp>=80?2:1,first=!career.stars[careerLevel];
  career.stars[careerLevel]=Math.max(career.stars[careerLevel]||0,stars);
  const coins=Math.round((20+careerLevel*2+stars*10)*(first?1:.4)),xp=10+careerLevel+stars*5;
@@ -362,7 +400,7 @@ async function start(useCam){sfx.start();goLandscape();
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(o=>o.classList.toggle('on',o===b));sfx.click()});
 function paintCalm(){$('calmBtn').textContent='🌙 CALM: '+(calm?'ON':'OFF')}
 paintCalm();$('calmBtn').onclick=()=>{calm=!calm;store.set('calm',calm);paintCalm();if(calm){shake=0;flash=0}resize();sfx.click()};
-$('pauseBtn').onclick=()=>setPaused(true);$('resumeBtn').onclick=()=>setPaused(false);
+$('pauseBtn').onclick=()=>setPaused(true);$('resumeBtn').onclick=()=>setPaused(false);$('exitBtn').onclick=()=>{playing=false;paused=false;stopAmbient();if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;$('cam').style.display='none';$('bg').style.display='block'}['pauseBtn','centerBtn','bars','utils','weaponBar','pickupBtn','fire','cover','cross'].forEach(id=>$(id).style.display='none');$('paused').style.display='none';ads=false;zoom=1;setCover(false);$('menu').style.display='flex';sfx.click()};
 function setPaused(v){if(!playing)return;paused=v;$('paused').style.display=v?'flex':'none';if(v)stopAmbient();else if(soundOn)startAmbient()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPaused(true)});
 addEventListener('blur',()=>setPaused(true));
@@ -407,7 +445,7 @@ function project(e){const d=angDiff(e.bearing-yaw),fov=72/zoom,scale=900/Math.ma
 function burst(px,py,hue,big){const n=calm?(big?18:8):(big?46:20);for(let i=0;i<n&&parts.length<(calm?160:420);i++){const a=Math.random()*7,sp=(Math.random()*.9+.2)*(big?11:6);
  parts.push({x:px,y:py,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,t:1,decay:.7+Math.random()*.9,hue:hue+Math.random()*50-25,size:big?5:3,smoke:Math.random()<.3})}
  rings.push({x:px,y:py,r:6,t:1,hue})}
-function killEnemy(e,p){const i=enemies.indexOf(e);if(i<0)return;enemies.splice(i,1);kills++;
+function killEnemy(e,p){const i=enemies.indexOf(e);if(i<0)return;enemies.splice(i,1);kills++;if(window.PG)PG.addKill(1);
  score+=TYPES[e.type].score+Math.min(200,combo*5);sfx.enemyDeath();sfx.explode(e.type==='tank'||ALIEN_FAMILY.includes(e.type));shake=Math.max(shake,calm?0:7);
  burst(p.px,p.py,TYPES[e.type].hue,true);msg('+'+TYPES[e.type].score+' '+TYPES[e.type].label+' down! 💥',900);update()}
 function damageEnemy(e,p,dmg){e.hp-=dmg;e.hitFlash=.15;combo++;comboT=now;burst(p.px,p.py,TYPES[e.type].hue,e.hp<=0);
@@ -617,7 +655,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/10
   x.fillText('🔭 '+scopeLevels[scopeIdx]+'x ADS',W/2,H/2+R+28);x.restore()}
  drawRadar();update()}
 requestAnimationFrame(loop);
-function gameOver(){playing=false;paused=false;stopAmbient();
+function gameOver(){if(window.PG){PG.gamePlayed();PG.submitScore(score)}playing=false;paused=false;stopAmbient();
  if(score>best){best=score;store.set('best',best)}$('best').textContent='🏆 Best: '+best+' · Score saved to your account';
  if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;$('cam').style.display='none';$('bg').style.display='block'}
  $('pauseBtn').style.display='none';$('centerBtn').style.display='none';$('bars').style.display='none';$('utils').style.display='none';$('weaponBar').style.display='none';$('pickupBtn').style.display='none';ads=false;zoom=1;sfx.playerDeath();sfx.gameOver();setCover(false);$('fire').style.display='none';$('cover').style.display='none';$('cross').style.display='none';$('menu').style.display='flex';
