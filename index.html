@@ -412,9 +412,11 @@ function shoot(){const g=gun(),a=ammo[gunId];
  for(let pellet=0;pellet<(g.pellets||1);pellet++){
   const ox=(Math.random()-.5)*(g.pellets?150:18),oy=(Math.random()-.5)*(g.pellets?90:14);
   let best=null,bd=1e9,bp=null;
+  remotePlayers().forEach(r=>{const p=playerProject(r);if(!p.visible)return;const dist=Math.hypot(p.px-(W/2+ox),p.py-(H/2+oy));
+   if(dist<p.r+34&&dist<bd){bd=dist;best={player:r};bp=p}});
   enemies.forEach(e=>{const p=project(e);if(!p.visible)return;const dist=Math.hypot(p.px-(W/2+ox),p.py-(H/2+oy));
    if(dist<p.r+30&&dist<bd){bd=dist;best=e;bp=p}});
-  if(best){firstHit=bp;damageEnemy(best,bp,g.dmg+(ads&&gunId==='sniper'?2:0))}}
+  if(best){firstHit=bp;if(best.player)hitPlayer(best.player,bp,(g.dmg+(ads&&gunId==='sniper'?2:0))*9);else damageEnemy(best,bp,g.dmg+(ads&&gunId==='sniper'?2:0))}}
  lasers.push({t:1,tx:firstHit?firstHit.px:W/2,ty:firstHit?firstHit.py:H/2,hit:!!firstHit});
  if(firstHit){$('cross').classList.add('hit');setTimeout(()=>$('cross').classList.remove('hit'),90)}else combo=0;
  if(a.mag===0)setTimeout(reload,180);
@@ -455,7 +457,7 @@ function hurt(dmg,bearing){indicators.push({d:angDiff(bearing-yaw),t:1});lastHur
  if(now<glooUntil&&glooHp>0&&!covering){glooHp-=dmg;sfx.block();msg('🧊 Gloo wall blocked! '+Math.max(0,Math.round(glooHp)),700);
   if(glooHp<=0){glooUntil=0;msg('🧊 Gloo wall broken!',1100)}update();return}
  if(covering&&shield>0){shield=Math.max(0,shield-dmg*1.6);sfx.block();msg('🛡️ Blocked!',700);if(shield<=0){sfx.shieldDown();setCover(false);msg('⚠️ Shield down!',1100)}}
- else{hp-=dmg;shake=calm?0:Math.max(shake,15);flash=calm?.25:1;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}sfx.hurt();if(hp>0&&hp<=60)sfx.lowHp();msg('💥 HIT! Turn to red arc!',1000);if(hp<=0){hp=0;gameOver()}}
+ else{hp-=dmg;shake=calm?0:Math.max(shake,15);flash=calm?.25:1;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}sfx.hurt();if(hp>0&&hp<=60)sfx.lowHp();msg('💥 HIT! Turn to red arc!',1000);if(hp<=0){hp=0;if(!(typeof peer!=="undefined"&&peer&&!mpDemo))gameOver()}}
  update()}
 function drawEnemy(e,p){const t=TYPES[e.type],r=p.r;x.save();x.translate(p.px,p.py);
  // ground shadow (perspective depth cue)
@@ -535,7 +537,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/10
    if(e.shootT<=0){e.charge=0;sfx.enemyShoot();e.shootT=t.shoot*(0.8+Math.random()*.5);const p=project(e);
     for(let bi=0;bi<(t.burst||1);bi++)shots.push({bearing:e.bearing+(bi-((t.burst||1)-1)/2)*7,dist:e.dist,t:-bi*.2,fromX:p.visible?p.px:W/2+Math.sign(angDiff(e.bearing-yaw))*W*.6,fromY:p.py,dmg:t.dmg*.8,big:!!t.burst});}}
   if(e.dist<=7){sfx.explode(e.type==='tank');hurt(t.dmg,e.bearing);burst(W/2,H/2,t.hue,true);return false}return true});
- enemies.slice().sort((a,b)=>b.dist-a.dist).forEach(e=>{const p=project(e);if(p.visible)drawEnemy(e,p)});
+ enemies.slice().sort((a,b)=>b.dist-a.dist).forEach(e=>{const p=project(e);if(p.visible)drawEnemy(e,p)});drawPlayers();
  // incoming enemy shots grow as they approach
  shots=shots.filter(s=>{s.t+=dt*1.15;if(s.t<0)return true;const k=s.t,px=s.fromX+(W/2-s.fromX)*k*k,py=s.fromY+(H/2-s.fromY)*k*k,r=(s.big?6:3)+k*k*(s.big?30:20);
   x.save();x.shadowColor='#ff3344';x.shadowBlur=24;x.fillStyle='#ff5566';x.beginPath();x.arc(px,py,r,0,7);x.fill();
@@ -621,17 +623,17 @@ function mpStatus(t){$('mpStatus').textContent=t}
 function mpPaint(){const arr=[...mpRoster.values()].sort((a,b)=>b.score-a.score);
  $('mpList').innerHTML=arr.length?('👥 '+arr.length+'/'+MP_MAX+' players<br>'+arr.map((r,i)=>(i+1)+'. '+r.name+' — ⭐'+r.score+' ❤️'+Math.round(r.hp)+' 🌊'+r.wave).join('<br>')):'';
  const team=arr.reduce((a,r)=>a+r.score,0);
- $('team').innerHTML=arr.length?('<b>👥 TEAM ⭐'+team+'</b><br>'+arr.slice(0,5).map(r=>r.name+' ⭐'+r.score+' ❤️'+Math.round(r.hp)).join('<br>')):'';
+ $('team').innerHTML=arr.length?('<b>⚔️ PvP ⭐'+team+'</b><br>'+arr.slice(0,5).map(r=>r.name+' ⭐'+r.score+' ❤️'+Math.round(r.hp)).join('<br>')):'';
  $('team').style.display=playing&&arr.length?'block':'none';
  $('healBtn').style.display=playing&&arr.length>1?'block':'none'}
-function mpSelf(){return{id:peer?peer.id:'me',name:mpName(),score:score||0,hp:hp||200,wave:wave||1,kills:kills||0}}
+function mpSelf(){return{id:peer?peer.id:'me',name:mpName(),score:score||0,hp:Math.max(0,Math.round(hp||200)),wave:wave||1,kills:kills||0,yaw:Math.round(yaw),playing:!!playing}}
 function mpBroadcast(msg){mpConns.forEach(c=>{try{c.send(msg)}catch(e){}})}
 function mpSync(){if(mpDemo){mpRoster.forEach((r,id)=>{if(id!=='me'&&playing){r.score+=Math.floor(Math.random()*40);r.hp=clamp(r.hp+(Math.random()*8-4),40,200)}});mpRoster.set('me',mpSelf());mpPaint();return}
  if(!peer)return;mpRoster.set(peer.id,mpSelf());
  if(mpHost)mpBroadcast({t:'roster',roster:[...mpRoster.values()]});
  else mpConns.forEach(c=>{try{c.send({t:'state',state:mpSelf()})}catch(e){}});
  mpPaint()}
-setInterval(mpSync,1000);
+setInterval(mpSync,250);
 function loadPeerJS(){return new Promise((res,rej)=>{if(window.Peer)return res();
  const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
  sc.onload=()=>res();sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc);
@@ -640,16 +642,50 @@ function mpDemoLobby(why){mpDemo=true;mpCode='DEMO';mpRoster=new Map();mpRoster.
  ['Arun','Priya','Kavin','Divya','Manoj','Sneha','Vijay','Anitha','Rahul','Meera','Karthik','Nisha','Surya','Keerthi','Deepak'].forEach((n,i)=>mpRoster.set('bot'+i,{id:'bot'+i,name:n+' 🤖',score:0,hp:200,wave:1,kills:0}));
  mpStatus('⚠️ DEMO LOBBY ('+why+') — real P2P connect aagala, 15 bot teammates oda practice. Internet check panni retry pannu.');
  $('mpStart').style.display='inline-block';mpPaint()}
+
+// ===== PvP: player vs player sync (shooting + health) =====
+function remotePlayers(){if(!peer||mpDemo)return[];return[...mpRoster.values()].filter(r=>r.id!==peer.id&&r.playing&&r.hp>0)}
+function playerProject(r){return project({bearing:((r.yaw||0)+180)%360,dist:55,type:'tank',t:0})}
+function drawPlayers(){if(!playing)return;remotePlayers().forEach(r=>{const p=playerProject(r);if(!p.visible)return;const rad=Math.max(30,p.r*.85);
+ x.save();x.translate(p.px,p.py);
+ x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(0,rad*1.5,rad*.9,rad*.22,0,0,7);x.fill();
+ x.shadowBlur=24;x.shadowColor='#ff2fb3';
+ const grd=x.createLinearGradient(0,-rad,0,rad*1.5);grd.addColorStop(0,'#f0abfc');grd.addColorStop(.5,'#a855f7');grd.addColorStop(1,'#581c87');
+ x.fillStyle=grd;x.beginPath();x.ellipse(0,rad*.55,rad*.72,rad*.95,0,0,7);x.fill();
+ x.fillStyle='#fde68a';x.beginPath();x.arc(0,-rad*.62,rad*.42,0,7);x.fill();
+ x.fillStyle='#111827';x.beginPath();x.arc(-rad*.15,-rad*.68,rad*.07,0,7);x.arc(rad*.15,-rad*.68,rad*.07,0,7);x.fill();
+ x.font=Math.round(rad*.8)+'px serif';x.textAlign='center';x.fillText('🔫',rad*.75,rad*.35);
+ x.shadowBlur=0;x.font='900 '+Math.max(13,rad*.34)+'px Inter,Arial';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=4;
+ x.strokeText('👤 '+r.name,0,-rad*1.35);x.fillText('👤 '+r.name,0,-rad*1.35);
+ const bw=rad*1.7;x.fillStyle='rgba(0,0,0,.65)';x.fillRect(-bw/2,-rad*1.22,bw,9);
+ x.fillStyle=r.hp>100?'#22c55e':r.hp>50?'#facc15':'#ef4444';x.fillRect(-bw/2,-rad*1.22,bw*clamp(r.hp,0,200)/200,9);
+ x.restore()})}
+function hitPlayer(r,p,dmg){burst(p.px,p.py,320,false);sfx.hit();msg('🎯 '+r.name+' hit! -'+dmg+' HP',800);
+ const m={t:'pvpHit',to:r.id,from:mpName(),fromId:peer.id,dmg,bearing:Math.round(yaw)};
+ if(mpHost){const tc=mpConns.get(r.id);if(tc)try{tc.send(m)}catch(e){}}else mpConns.forEach(c=>{try{c.send(m)}catch(e){}})}
+function pvpHurt(d){if(!playing||hp<=0)return;
+ if(now<smokeUntil){msg('💨 Smoke block — '+d.from+' shot miss!',900);return}
+ hurt(d.dmg,(d.bearing+180)%360);
+ if(hp<=0){const m={t:'pvpDied',killer:d.from,killerId:d.fromId,victim:mpName()};
+  if(mpHost){mpBroadcast(m);pvpKillFeed(m)}else mpConns.forEach(c=>{try{c.send(m)}catch(e){}});
+  msg('💀 '+d.from+' unnai kill pannitaanga! Respawn 3s…',2600);
+  setTimeout(()=>{if(playing){hp=200;shield=100;update(true);msg('🔥 RESPAWN! Fight back da!',1600);mpSync()}},3000)}}
+function pvpKillFeed(m){msg('💀 '+m.killer+' ➜ '+m.victim+' KILL!',2200);
+ if(peer&&m.killerId===peer.id){score+=500;kills++;update(true)}mpPaint()}
 function mpHandle(conn){conn.on('data',d=>{if(!d)return;
  if(mpHost){
   if(d.t==='join'){if(mpRoster.size>=MP_MAX){try{conn.send({t:'full'})}catch(e){}setTimeout(()=>conn.close(),400);return}
    mpConns.set(conn.peer,conn);mpRoster.set(conn.peer,d.state);mpStatus('✅ '+d.state.name+' joined! '+mpRoster.size+'/'+MP_MAX);mpSync()}
   else if(d.t==='state'){mpRoster.set(conn.peer,d.state);mpPaint()}
+  else if(d.t==='pvpHit'){if(d.to===peer.id)pvpHurt(d);else{const tc=mpConns.get(d.to);if(tc)try{tc.send(d)}catch(e){}}}
+  else if(d.t==='pvpDied'){mpBroadcast(d);pvpKillFeed(d)}
   else if(d.t==='heal'){const target=[...mpRoster.values()].filter(r=>r.id!==conn.peer).sort((a,b)=>a.hp-b.hp)[0];
    if(target){if(target.id===peer.id){hp=clamp(hp+25,0,200);msg('💚 Teammate heal +25!',1200);update(true)}else{const tc=mpConns.get(target.id);if(tc)try{tc.send({t:'healed',from:d.from})}catch(e){}}}}
  }else{
   if(d.t==='roster'){mpRoster=new Map(d.roster.map(r=>[r.id,r]));mpPaint()}
   else if(d.t==='start'){mpStatus('▶ Team game start!');if(!playing)start(false)}
+  else if(d.t==='pvpHit'){pvpHurt(d)}
+  else if(d.t==='pvpDied'){pvpKillFeed(d)}
   else if(d.t==='healed'){hp=clamp(hp+25,0,200);msg('💚 '+d.from+' heal pannanga +25!',1400);update(true)}
   else if(d.t==='full'){mpStatus('❌ Room full (16/16). Vera room try pannu.')}
  }});
