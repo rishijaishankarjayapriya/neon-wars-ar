@@ -155,7 +155,7 @@ try{
 <div id="bg"></div><video id="cam" autoplay playsinline muted></video><canvas id="game"></canvas><div id="vignette"></div><div id="cross"></div><div id="msg"></div>
 <div class="hud"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">WAVE <span id="wave">1</span> · 👾 <span id="left">0</span></div><div class="pill">❤️ <span id="lives">200</span>/200</div><div class="pill" id="ammoHud">🔫 <span id="weapon">Neon P9 · 12/∞</span></div><button id="sound" class="ghost" style="padding:8px 13px">🔊</button></div>
 <div id="bars"><div class="blabel">❤️ HEALTH <span id="regen"></span></div><div class="bar"><div id="hp" style="width:100%"></div></div><div class="blabel" style="margin-top:7px">🛡️ SHIELD / COVER</div><div class="bar"><div id="shield" style="width:100%"></div></div></div>
-<div id="team"></div><button id="healBtn">💚 HEAL TEAM</button><button id="pauseBtn" class="ghost" aria-label="Pause game">⏸ PAUSE</button><button id="centerBtn" class="ghost" aria-label="Recalibrate aim">🎯 CENTER</button><div id="paused"><div class="card"><h2>⏸ PAUSED</h2><p class="sub">Safe space check pannitu resume pannu da.</p><div class="row"><button id="resumeBtn">▶ RESUME</button></div></div></div><button id="cover">🛡️<br>COVER</button><button id="fire">FIRE 🔥</button>
+<div id="team"></div><button id="healBtn">💚 HEAL TEAM</button><button id="pauseBtn" class="ghost" aria-label="Pause game">⏸ PAUSE</button><button id="centerBtn" class="ghost" aria-label="Recalibrate aim">🎯 CENTER</button><div id="paused"><div class="card"><h2>⏸ PAUSED</h2><div class="row"><button id="resumeBtn">▶ RESUME</button></div></div></div><button id="cover">🛡️<br>COVER</button><button id="fire">FIRE 🔥</button>
 <div id="utils"><button id="adsBtn">🔭<br>ADS</button><button id="scopeBtn">2x<br>SCOPE</button><button id="grenadeBtn">💣<br><span id="grenadeN">3</span></button><button id="smokeBtn">💨<br><span id="smokeN">2</span></button><button id="glooBtn">🧊<br>GLOO <span id="glooN">3</span></button><button id="reloadBtn">🔄<br>RELOAD</button></div>
 <div id="weaponBar"></div><button id="pickupBtn">🎁 PICK UP</button>
 <div id="menu"><div class="card"><svg width="104" height="104" role="img" aria-label="Neon Wars AR logo" style="filter:drop-shadow(0 12px 28px rgba(0,229,255,.45))" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -176,34 +176,35 @@ try{
 <g fill="#07102c"><circle cx="176" cy="300" r="17"/><circle cx="230" cy="312" r="17"/><circle cx="284" cy="312" r="17"/><circle cx="338" cy="300" r="17"/></g>
 <g fill="#fef08a"><path d="M116 128l7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/><path d="M398 112l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/></g>
 </svg><h1>NEON<br>WARS AR</h1>
-<p class="sub">Enemies <b>ella pakkamum</b> varuvanga — 360° real battle! Phone turn / drag panni aim pannu, FIRE adikku, shots varumbodhu <b>COVER</b> hold pannu. Red arc = shot enga irundhu varudhu-nu kaatum. Radar-la enemies paarunga!</p>
-<div class="row" style="margin-top:14px"><button id="startNo" style="font-size:18px;padding:16px 28px">▶ PLAY NOW — FREE</button><button id="startCam" class="ghost">📷 AR CAMERA MODE</button></div><p class="small" style="margin-top:8px">No ads · Solo-ku internet thevai illa · Phone landscape-la mass-a irukkum</p><div class="legend"><span>🛸 Drone — fast</span><span>🛡️ Tank — heavy</span><span>⚡ Speeder — zigzag</span><span>🎯 Sniper — shoots you</span><span>👽 7 Alien varieties — level pogum podhu tougher!</span><span>👑 Alien Boss — every 10 levels</span></div>
-<div class="modeRail" role="group" aria-label="Game mode">
+<div class="row" style="margin-top:14px"><button id="startNo" style="font-size:18px;padding:16px 28px">▶ PLAY NOW — FREE</button><button id="startCam" class="ghost">📷 AR CAMERA MODE</button></div><div class="modeRail" role="group" aria-label="Game mode">
 <button id="careerBtn" class="modeCard" style="background:linear-gradient(135deg,#7c3aed,#06b6d4)"><i>🗺️</i><b>CAREER ∞</b></button>
 <button class="mode modeCard on" data-mode="wave" style="background:linear-gradient(135deg,#0369a1,#22d3ee)"><i>🌊</i><b>WAVE</b></button>
 <button class="mode modeCard" data-mode="boss" style="background:linear-gradient(135deg,#991b1b,#f97316)"><i>👹</i><b>BOSS</b></button>
 <button class="mode modeCard" data-mode="speed" style="background:linear-gradient(135deg,#a16207,#facc15)"><i>⚡</i><b>SPEED</b></button>
 <button class="modeCard" onclick="document.getElementById('mpCreate')?.click()" style="background:linear-gradient(135deg,#065f46,#34d399)"><i>👥</i><b>FRIENDS</b></button>
 </div><p class="small" id="careerSummary"></p>
-<div class="mp"><p class="sub" style="margin:12px 0 4px"><b>👥 16-PLAYER TEAM ROOM (beta)</b> · room code share pannu, friends join pannuvanga — team list sync aagum, enemy battle ovvoru phone-layum thani (direct PvP innum illa)</p>
+<div class="mp"><p class="sub" style="margin:12px 0 4px"><b>👥 FRIENDS</b></p>
 <div class="row"><input id="mpName" maxlength="14" placeholder="Your name"><button id="mpCreate" class="ghost">🏠 CREATE ROOM</button></div>
 <div class="row"><input id="mpCode" maxlength="6" placeholder="ROOM CODE"><button id="mpJoin" class="ghost">🚪 JOIN</button><button id="mpCopy" class="ghost" style="display:none">📋 COPY CODE</button></div>
-<div id="mpStatus">Solo velayadalam, illa 16 peru team room create pannalam. Zero cost P2P.</div><div id="mpList"></div>
+<div id="mpStatus"></div><div id="mpList"></div>
 <div class="row"><button id="mpStart" style="display:none">▶ START TEAM GAME</button></div></div>
 <p class="small" id="best">🏆 Best: 0</p>
-<div class="row"><button id="shareScore" class="ghost" type="button">📤 SHARE BEST SCORE</button><button id="resetBest" class="ghost" type="button">🗑 RESET BEST SCORE</button></div>
+<div class="row"><button id="shareScore" class="ghost" type="button">📤 SHARE</button><button id="resetBest" class="ghost" type="button">🗑 RESET</button></div>
 <script>
 document.getElementById('shareScore').onclick=function(){var b=0;try{b=JSON.parse(localStorage.getItem('neonwars_best')||'0')}catch(e){}var txt='🏆 My Neon Wars AR best score: '+b+'! 16-player laser battle by Tech Career Studio — beat it: '+location.href;if(window.tcsShare)tcsShare('Neon Wars AR',txt);else if(navigator.clipboard)navigator.clipboard.writeText(txt)};
 document.getElementById('resetBest').onclick=function(){var old=0;try{old=JSON.parse(localStorage.getItem('neonwars_best')||'0')}catch(e){}if(!old){if(window.tcsToast)tcsToast('No best score yet — play first!');return}var doReset=function(){try{localStorage.setItem('neonwars_best','0');best=0}catch(e){}document.getElementById('best').textContent='🏆 Best: 0 · Score save aagum, login pannanum';if(window.tcsUndo)tcsUndo('Best score reset',function(){try{localStorage.setItem('neonwars_best',JSON.stringify(old));best=old}catch(e){}document.getElementById('best').textContent='🏆 Best: '+old+' · Score save aagum, login pannanum'})};if(window.tcsConfirmDelete)tcsConfirmDelete('your best score ('+old+')',doReset);else if(confirm('Reset best score?'))doReset()};
 </script>
 
-<p class="small">Default <b>Neon P9 pistol</b> • Loot crates-la better guns pickup pannu • ADS scope 2x/4x/6x/8x • Grenade 💣 Smoke 💨 Gloo wall 🧊 • Reload 🔄 • Drag / gyro = turn &amp; aim • Hold COVER = shield • Health auto-regen (damage illama konja neram) • Camera / gyro illanaalum <b>ella phone-layum</b> velayadalam • No ads • No in-app purchase • Solo-ku internet thevai illa, team room-ku internet venum</p>
-<p class="notice">⚠️ Safety: clear safe space-la velayadu, nadakkum podhu screen mattum paakatha. Flashing effects irukku — sensitive-na CALM mode use pannu. 🔒 Privacy: camera video phone-laye dhaan, upload/record aagadhu; location collect panna maatom.</p>
-<div class="row"><button id="calmBtn" class="ghost">🌙 CALM / BATTERY SAVER: OFF</button></div>
-<p class="small">© 2026 Tech Career Studio. Product of Tech Career Studio.</p></div></div>
-<div id="careerMap" role="dialog" aria-label="Career map"><div id="careerHead"><button id="careerClose" class="ghost" type="button">⬅ MENU</button><div><h2>🗺️ CAREER — NO ENDING ∞</h2><div id="careerStats"></div><div class="small">Level mudicha next level unlock aagum — Candy Crush maari mudive illa! Boss level every 10 levels 👹</div></div><button id="careerContinue" type="button">▶ CONTINUE</button></div><div id="careerPath"></div></div>
+<div class="row"><button id="calmBtn" class="ghost">🌙 CALM: OFF</button></div>
+<div class="row"><button id="helpBtn" class="ghost" type="button">❓ HELP</button><button id="aboutBtn" class="ghost" type="button">ℹ️ ABOUT</button></div>
+<div id="helpBox" class="infoBox" role="dialog" aria-label="Help"><div class="card"><h2>❓ HELP</h2><p class="sub">🎯 Drag / phone turn = aim<br>🔥 FIRE = shoot · 🛡️ COVER hold = shield<br>🔭 ADS scope · 💣 Grenade · 💨 Smoke · 🧊 Gloo<br>🎁 Loot crate = better gun · 🔄 Reload<br>🗺️ Career Level 1 → ∞ · 👑 Boss every 10<br>👥 Room code share = friends join<br>📷 AR camera optional — ella phone-layum play pannalam</p><p class="notice">⚠️ Safe space-la play pannu. Flashing sensitive-na 🌙 CALM use pannu.</p><div class="row"><button class="infoClose" type="button">✕ CLOSE</button></div></div></div>
+<div id="aboutBox" class="infoBox" role="dialog" aria-label="About Tech Career Studio"><div class="card"><h2>ℹ️ TECH CAREER STUDIO</h2><p class="sub">Neon Wars AR — Product of <b>Tech Career Studio</b>, Salem.<br>Courses · Internships · Projects · Apps · Games</p><p class="small">🔒 Camera video phone-laye dhaan — upload/record aagadhu. Location collect panna maatom. No ads · No in-app purchase.</p><p class="small">© 2026 Tech Career Studio. Product of Tech Career Studio.</p><div class="row"><button class="infoClose" type="button">✕ CLOSE</button></div></div></div>
+<style>.infoBox{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(3,4,15,.82);padding:16px}.infoBox.open{display:flex}.infoBox .card{max-width:480px;width:100%;text-align:left}.infoBox h2{margin:4px 0 10px}</style>
+<script>document.getElementById('helpBtn').onclick=function(){document.getElementById('helpBox').classList.add('open')};document.getElementById('aboutBtn').onclick=function(){document.getElementById('aboutBox').classList.add('open')};document.querySelectorAll('.infoClose').forEach(function(b){b.onclick=function(){b.closest('.infoBox').classList.remove('open')}});document.querySelectorAll('.infoBox').forEach(function(b){b.addEventListener('click',function(e){if(e.target===b)b.classList.remove('open')})});</script>
+<p class="small">© 2026 Tech Career Studio</p></div></div>
+<div id="careerMap" role="dialog" aria-label="Career map"><div id="careerHead"><button id="careerClose" class="ghost" type="button">⬅ MENU</button><div><h2>🗺️ CAREER — NO ENDING ∞</h2><div id="careerStats"></div></div><button id="careerContinue" type="button">▶ CONTINUE</button></div><div id="careerPath"></div></div>
 <div id="careerWin" role="dialog" aria-label="Level complete"><div class="card"><h2 id="winTitle" style="font-size:34px;margin:4px 0">LEVEL COMPLETE! 🎉</h2><div id="winStars">⭐⭐⭐</div><p class="sub" id="winText"></p><p class="sub" id="winUnlock" style="color:#ffe45e;font-weight:900"></p><div class="row"><button id="winNext" type="button" style="font-size:18px;padding:15px 26px">▶ NEXT LEVEL</button><button id="winReplay" class="ghost" type="button">🔁 REPLAY</button><button id="winMap" class="ghost" type="button">🗺️ MAP</button></div></div></div>
-<div id="rotate"><div><div class="phone">📱</div><h2>PHONE THIRUPPU DA! 🔄</h2><p class="sub">Neon Wars AR <b>landscape mode</b>-la dhaan mass-a irukkum — Free Fire maari phone-a side-la thiruppu!</p><div class="row"><button id="goLand">🔄 FULLSCREEN LANDSCAPE</button></div></div></div>
+<div id="rotate"><div><div class="phone">📱</div><h2>PHONE THIRUPPU DA! 🔄</h2><div class="row"><button id="goLand">🔄 FULLSCREEN LANDSCAPE</button></div></div></div>
 <script>
 'use strict';
 const c=document.getElementById('game'),x=c.getContext('2d');
@@ -317,7 +318,7 @@ function paintCareerMap(){const top=career.unlocked+14;let h='';
   const off=[50,68,82,68,50,32,18,32][(L-1)%8];
   h+='<div class="cnode '+(locked?'locked':'')+(done?' done':'')+(cur?' current':'')+'" style="justify-content:flex-start;padding-left:calc('+off+'% - 37px)"><div><button type="button" data-level="'+L+'" '+(locked?'disabled':'')+' aria-label="Level '+L+(locked?' locked':'')+'">'+(locked?'🔒':spec.boss?'👹':L)+'<small>'+(spec.boss?'BOSS':'LV '+L)+'</small></button><div class="cstars">'+(done?'⭐'.repeat(career.stars[L]):'')+'</div></div></div>';
   if(L%10===1&&L>1)h+='<p class="small" style="text-align:center;color:#8be9ff;font-weight:900">— Chapter '+spec.chapter+': '+spec.theme+' —</p>';}
- h+='<p class="small" style="text-align:center;color:#ffe45e;font-weight:900">∞ Innum levels varum… NO ENDING! Level '+career.unlocked+' mudicha Level '+(career.unlocked+1)+' automatic-a create aagum ∞</p>';
+ 
  $('careerPath').innerHTML=h;
  $('careerStats').textContent='🏅 '+careerRank()+' · ⭐ '+Object.values(career.stars).reduce((a,b)=>a+b,0)+' · 🪙 '+career.coins+' coins · XP '+career.xp;
  document.querySelectorAll('#careerPath button[data-level]').forEach(b=>b.onclick=()=>{sfx.click();startCareer(+b.dataset.level)});
@@ -359,7 +360,7 @@ async function start(useCam){sfx.start();goLandscape();
  $('utils').style.display='flex';$('weaponBar').style.display='flex';paintWeapons();nextWave();update(true);
 }
 document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.mode').forEach(o=>o.classList.toggle('on',o===b));sfx.click()});
-function paintCalm(){$('calmBtn').textContent='🌙 CALM / BATTERY SAVER: '+(calm?'ON':'OFF')}
+function paintCalm(){$('calmBtn').textContent='🌙 CALM: '+(calm?'ON':'OFF')}
 paintCalm();$('calmBtn').onclick=()=>{calm=!calm;store.set('calm',calm);paintCalm();if(calm){shake=0;flash=0}resize();sfx.click()};
 $('pauseBtn').onclick=()=>setPaused(true);$('resumeBtn').onclick=()=>setPaused(false);
 function setPaused(v){if(!playing)return;paused=v;$('paused').style.display=v?'flex':'none';if(v)stopAmbient();else if(soundOn)startAmbient()}
@@ -1294,4 +1295,41 @@ if(box)box.addEventListener("pointerdown",function(){if(ready)enter(true);else t
 })();
 </script>
 <!--/neon-entrance-v1-->
-<script>document.addEventListener('pointerdown',e=>{try{const b=e.target.closest('button,.modeCard');if(!b)return;const AC=window.AudioContext||window.webkitAudioContext;window.__nwa=window.__nwa||new AC();const a=window.__nwa;if(a.state==='suspended')a.resume();const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='triangle';o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(990,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.13)}catch(_){}},true);</script></body></html>
+<script>document.addEventListener('pointerdown',e=>{try{const b=e.target.closest('button,.modeCard');if(!b)return;const AC=window.AudioContext||window.webkitAudioContext;window.__nwa=window.__nwa||new AC();const a=window.__nwa;if(a.state==='suspended')a.resume();const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type='triangle';o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(990,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.13)}catch(_){}},true);</script><!--neon-mode-loading-v1-->
+<style>#modeLoad{position:fixed;inset:0;z-index:2147483150;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(900px 540px at 50% -10%,#3b0764,#03040f 70%);color:#fff;font-family:Inter,system-ui,Arial,sans-serif;text-align:center}#modeLoad.on{display:flex}#mlEmoji{font-size:84px;animation:neBob 1s ease-in-out infinite;filter:drop-shadow(0 14px 30px rgba(0,229,255,.6))}#mlName{font-size:clamp(28px,6vh,46px);font-weight:1000;letter-spacing:1px}.mlBar{width:min(72vw,420px);height:15px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(0,245,255,.55);overflow:hidden}.mlBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00f5ff,#8b5cff,#ff2fb3,#ffe45e)}#mlPct{font-weight:1000;color:#ffe45e;font-size:19px}</style>
+<div id="modeLoad" role="dialog" aria-label="Loading"><div id="mlEmoji">⚡</div><div id="mlName">LOADING</div><div class="mlBar"><i id="mlFill"></i></div><div id="mlPct">0%</div></div>
+<script>
+(function(){
+var box=document.getElementById('modeLoad'),em=document.getElementById('mlEmoji'),nm=document.getElementById('mlName'),fill=document.getElementById('mlFill'),pct=document.getElementById('mlPct'),busy=false,bypass=null,ac=null;
+function soundOn(){try{return JSON.parse(localStorage.getItem('neonwars_sound')||'true')!==false}catch(e){return true}}
+function tone(f,d,type,v,slide,delay){if(!soundOn())return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();var t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.09,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+var SOUNDS={
+ play:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.22,'triangle',.1,120,i*.09)})},
+ camera:function(){tone(1400,.06,'square',.07,-900);tone(900,.08,'square',.07,-500,.12);[659,880].forEach(function(f,i){tone(f,.2,'triangle',.09,100,.22+i*.1)})},
+ career:function(){[392,494,587,740,880,1175].forEach(function(f,i){tone(f,.24,'triangle',.1,90,i*.1)});tone(98,.5,'sine',.13,-30)},
+ wave:function(){tone(300,.7,'sine',.12,900);tone(450,.7,'sine',.08,1100,.12)},
+ boss:function(){[65,65,98,65].forEach(function(f,i){tone(f,.34,'sawtooth',.16,-18,i*.22)});tone(1245,.4,'square',.05,-700,.9)},
+ speed:function(){[880,1100,1320,1760,2200].forEach(function(f,i){tone(f,.1,'square',.07,300,i*.07)})},
+ friends:function(){[523,659,784].forEach(function(f){tone(f,.55,'triangle',.09)});[659,880,1047].forEach(function(f){tone(f,.55,'triangle',.08,0,.35)})}
+};
+function show(emoji,name,sound,done){
+ if(busy)return;busy=true;em.textContent=emoji;nm.textContent=name;box.classList.add('on');
+ (SOUNDS[sound]||SOUNDS.play)();
+ var p=0,iv=setInterval(function(){p=Math.min(100,p+Math.ceil(Math.random()*16));fill.style.width=p+'%';pct.textContent=p+'%';
+  if(p>=100){clearInterval(iv);setTimeout(function(){box.classList.remove('on');busy=false;done&&done()},140)}},95);
+}
+var MAP={startNo:['🔫','PLAY','play'],startCam:['📷','AR CAMERA','camera'],careerBtn:['🗺️','CAREER ∞','career'],careerContinue:['🗺️','CAREER','career'],winNext:['🗺️','NEXT LEVEL','career'],winReplay:['🔁','REPLAY','career'],mpStart:['👥','TEAM GAME','friends'],mpCreate:['👥','CREATE ROOM','friends'],mpJoin:['👥','JOIN ROOM','friends']};
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b||b===bypass)return;
+ var cfg=MAP[b.id];
+ if(!cfg&&b.classList.contains('mode'))cfg=[b.querySelector('i')?b.querySelector('i').textContent:'⚡',b.textContent.trim(),b.dataset.mode==='boss'?'boss':b.dataset.mode==='speed'?'speed':'wave'];
+ if(!cfg&&b.closest('#careerPath')&&b.dataset.level)cfg=['🗺️','LEVEL '+b.dataset.level,'career'];
+ if(!cfg&&b.classList.contains('modeCard')&&b.textContent.indexOf('FRIENDS')>-1)cfg=['👥','FRIENDS','friends'];
+ if(!cfg)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ show(cfg[0],cfg[1],cfg[2],function(){bypass=b;b.click();setTimeout(function(){bypass=null},50)});
+},true);
+})();
+</script>
+<!--/neon-mode-loading-v1-->
+</body></html>
