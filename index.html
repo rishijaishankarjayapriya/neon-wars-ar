@@ -256,22 +256,22 @@ function check(){var st=stats(),un=load("pg_ach",[]),changed=false;
 function account(){return load("pg_account",null)}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function paintLabels(){var a=account();document.querySelectorAll(".pgLabel").forEach(function(el){el.textContent=a?a.name:"PLAY GAMES"})}
-var pgAvatar="👽";
+var pgAvatar="👽",pgDraft="";
 function paint(){var st=stats(),un=load("pg_ach",[]),b=bridge(),a=account();paintLabels();
  document.getElementById("pgStatus").innerHTML=b?"✅ Play Games connected (Android app) — your game account, not your Google account.":"🎮 Game account saved on this phone — not your Google account. In the Android app it links to Play Games.";
- document.getElementById("pgSign").style.display=b?"":"none";
+ document.getElementById("pgSign").style.display="inline-flex";
  var acct=a?"<div class=\"pgAcct\"><div class=\"pgAvatar\">"+esc(a.avatar||"👽")+"</div><div><b style=\"font-size:19px\">"+esc(a.name)+"</b><br><span class=\"small\">🎮 Game account · Play Games profile</span></div></div>"+
   "<div class=\"row\"><input id=\"pgName\" maxlength=\"16\" value=\""+esc(a.name)+"\" aria-label=\"Gamer name\"><button id=\"pgSave\" type=\"button\">✏️ RENAME</button></div>"
  :"<p class=\"sub\">Create your game account — pick an avatar and gamer name:</p>"+
   "<div class=\"row\">"+["👽","🚀","👹","🛸","⚡"].map(function(e){return "<button type=\"button\" class=\"pgAvPick"+(e===pgAvatar?" on":"")+"\" data-av=\""+e+"\">"+e+"</button>"}).join("")+"</div>"+
-  "<div class=\"row\"><input id=\"pgName\" maxlength=\"16\" placeholder=\"Gamer name\" aria-label=\"Gamer name\"><button id=\"pgSave\" type=\"button\" class=\"pgGreen\">🎮 CREATE GAME ACCOUNT</button></div>";
+  "<div class=\"row\"><input id=\"pgName\" maxlength=\"16\" placeholder=\"Gamer name (spaces OK)\" value=\""+esc(pgDraft)+"\" aria-label=\"Gamer name\"><button id=\"pgSave\" type=\"button\" class=\"pgGreen\">🎮 CREATE GAME ACCOUNT</button></div>";
  document.getElementById("pgBody").innerHTML=acct+
- "<p class=\"sub\">🏆 Best score: <b>"+st.best+"</b> · 👽 Kills: <b>"+st.kills+"</b> · 🎮 Games: <b>"+st.games+"</b> · 🗺️ Career: <b>Level "+st.career+"</b></p>"+
+ "<p class=\"sub\">🏅 Rank: <b>"+["Rookie","Fighter","Warrior","Hunter","Champion","Master","Grandmaster","Legend","Mythic","Eternal God"][Math.min(9,Math.floor((st.career-1)/10))]+"</b> · 🗺️ Career Level: <b>"+st.career+"</b></p>"+"<p class=\"sub\">🏆 Best score: <b>"+st.best+"</b> · 👽 Kills: <b>"+st.kills+"</b> · 🎮 Games played: <b>"+st.games+"</b></p>"+
  ACH.map(function(x){var got=un.indexOf(x[0])>=0;return "<p class=\"sub\" style=\"opacity:"+(got?1:.45)+"\">"+(got?"✅":"🔒")+" <b>"+x[1]+"</b> — "+x[2]+"</p>"}).join("");
- document.querySelectorAll(".pgAvPick").forEach(function(el){el.onclick=function(){pgAvatar=el.dataset.av;paint()}});
- var sv=document.getElementById("pgSave");if(sv)sv.onclick=function(){var n=(document.getElementById("pgName").value||"").trim().slice(0,16);
-  if(!n){if(window.tcsToast)tcsToast("Type a gamer name first 🎮");return}
-  save("pg_account",{name:n,avatar:a?(a.avatar||pgAvatar):pgAvatar});paint();
+ document.querySelectorAll(".pgAvPick").forEach(function(el){el.onclick=function(){var nm=document.getElementById("pgName");if(nm)pgDraft=nm.value;pgAvatar=el.dataset.av;paint();var n2=document.getElementById("pgName");if(n2)n2.focus()}});var nmIn=document.getElementById("pgName");if(nmIn){nmIn.oninput=function(){pgDraft=nmIn.value};nmIn.onkeydown=function(ev){if(ev.key==="Enter"){ev.preventDefault();var s=document.getElementById("pgSave");if(s)s.click()}}}
+ var sv=document.getElementById("pgSave");if(sv)sv.onclick=function(){var n=(document.getElementById("pgName").value||"").replace(/\s+/g," ").trim().slice(0,16).trim();
+  if(!n){var stE=document.getElementById("pgStatus");stE.textContent="⚠️ Type a gamer name first — spaces are allowed, e.g. Neon Rishi.";stE.classList.add("pgErr");var nmE=document.getElementById("pgName");nmE.classList.add("pgErrIn");nmE.focus();if(window.tcsToast)tcsToast("Type a gamer name first 🎮");return}
+  save("pg_account",{name:n,avatar:a?(a.avatar||pgAvatar):pgAvatar});pgDraft=n;paint();var stOk=document.getElementById("pgStatus");stOk.textContent="✅ Play Games profile saved: "+n+" — score and achievements now belong to this profile.";stOk.classList.remove("pgErr");stOk.classList.add("pgOk");try{window.dispatchEvent(new CustomEvent("neon-pg-profile",{detail:{name:n}}))}catch(e){}
   if(window.tcsToast)tcsToast("🎮 Game account saved: "+n)};
  var nm=document.getElementById("mpName");if(a&&nm&&!nm.value)nm.value=a.name.slice(0,14)}
 paintLabels();
@@ -567,12 +567,12 @@ $('smokeBtn').onclick=()=>useSmoke();$('glooBtn').onclick=()=>useGloo();
 $('pickupBtn').onclick=()=>pickupCrate();
 $('adsBtn').onclick=()=>{ads=!ads;sfx.scope();msg('🔭 ADS '+(ads?scopeLevels[scopeIdx]+'x ON':'OFF'),800);paintWeapons()};
 $('scopeBtn').onclick=()=>{scopeIdx=(scopeIdx+1)%scopeLevels.length;ads=true;sfx.scope();msg('🔭 Scope '+scopeLevels[scopeIdx]+'x',800);paintWeapons()};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;const k=e.key.toLowerCase();
  if(k==='r')reload();if(k==='g')throwGrenade();if(k==='f')useSmoke();if(k==='b')useGloo();if(k==='e')pickupCrate();
  if(k==='q')$('scopeBtn').click();if(k==='v')$('adsBtn').click();
  const n=parseInt(e.key);if(n>=1&&n<=owned.length)switchGun(owned[n-1]);
  if(e.code==='Space'){e.preventDefault();shoot()}if(e.key==='ArrowLeft')yaw=angDiff(yaw-7);if(e.key==='ArrowRight')yaw=angDiff(yaw+7);if(e.key==='ArrowUp')pitch=clamp(pitch+.12,-1,1);if(e.key==='ArrowDown')pitch=clamp(pitch-.12,-1,1);if(e.key.toLowerCase()==='c')setCover(true)});
-addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')setCover(false)});
+addEventListener('keyup',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;if(e.key.toLowerCase()==='c')setCover(false)});
 function hurt(dmg,bearing){indicators.push({d:angDiff(bearing-yaw),t:1});lastHurt=now;
  if(now<glooUntil&&glooHp>0&&!covering){glooHp-=dmg;sfx.block();msg('🧊 Gloo wall blocked! '+Math.max(0,Math.round(glooHp)),700);
   if(glooHp<=0){glooUntil=0;msg('🧊 Gloo wall broken!',1100)}update();return}
@@ -836,7 +836,7 @@ $('healBtn').onclick=()=>{if(now-mpHealCd<20)return msg('💚 Heal cooldown…',
   if(target){const tc=mpConns.get(target.id);if(tc)try{tc.send({t:'healed',from:mpName()})}catch(e){}msg('💚 '+target.name+' heal panniten!',1000)}}
  else mpConns.forEach(c=>{try{c.send({t:'heal',from:mpName()})}catch(e){}});msg('💚 Heal anupiten!',1000)};
 
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=azfix2').catch(()=>{})
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=azfix3').catch(()=>{})
 </script><!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -1743,7 +1743,7 @@ function build(){
  var sr2=el('div','row');sr2.appendChild(sign);pg._body.appendChild(sr2);
  var prof=el('div','nz-pg-profile');prof.id='nzPgProfile';
  function paintProfile(){var a=null;try{a=JSON.parse(localStorage.getItem('neonwars_pg_account')||'null')}catch(e){}
-   prof.innerHTML=a?'<span class="av">'+(a.avatar||'👽')+'</span><span>🎮 Play Games profile: '+String(a.name||'Player').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</span>'
+   var _c={};try{_c=JSON.parse(localStorage.getItem('neonwars_career')||'{}')}catch(e){}var _rk=['Rookie','Fighter','Warrior','Hunter','Champion','Master','Grandmaster','Legend','Mythic','Eternal God'][Math.min(9,Math.floor((Math.max(1,_c.unlocked||1)-1)/10))];prof.innerHTML=a?'<span class="av">'+(a.avatar||'👽')+'</span><span>🎮 Play Games profile: '+String(a.name||'Player').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+' · 🏅 Rank: '+_rk+'</span>'
      :'<span class="av">🎮</span><span>Google Play Games profile — sign in below</span>';}
  paintProfile();setInterval(paintProfile,1500);
  if(startNo)card.insertBefore(prof,startNo);
@@ -1783,4 +1783,80 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <!--/neon-azfix1-->
+
+<!--neon-azfix3-->
+<style id="neon-azfix3-css">
+/* azfix3: Play Games button always visible + visible click response,
+   profile create feedback, normal word spacing on rank/profile lines */
+#nzPgSign,#pgSign,#pgBtn{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;align-items:center;justify-content:center;gap:9px;position:relative;z-index:2}
+#nzPgSign{min-height:56px;width:100%}
+#pgSign{min-height:54px}
+.nz-pg-pulse{animation:nzPgPulse .65s ease}
+@keyframes nzPgPulse{0%{transform:scale(1)}35%{transform:scale(.96);filter:brightness(1.35)}100%{transform:scale(1)}}
+#nzPgStatus{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(0,200,83,.14);border:1px solid rgba(0,230,118,.55);color:#dcfce7;font-weight:800;line-height:1.45;word-spacing:normal;letter-spacing:normal;overflow-wrap:anywhere}
+#nzPgStatus:empty{display:none}
+#pgStatus{word-spacing:normal;letter-spacing:normal;line-height:1.5;overflow-wrap:anywhere}
+#pgStatus.pgOk{background:rgba(0,200,83,.18);border:1px solid rgba(0,230,118,.7);border-radius:14px;padding:10px 12px;color:#dcfce7;font-weight:800}
+#pgStatus.pgErr{background:rgba(220,38,38,.18);border:1px solid rgba(248,113,113,.8);border-radius:14px;padding:10px 12px;color:#fecaca;font-weight:800}
+#pgName.pgErrIn{outline:3px solid #f87171!important;outline-offset:2px}
+#pgName.nz-pg-hi,#pgSave.nz-pg-hi{outline:3px solid #00e676!important;outline-offset:3px}
+#careerSummary,#best,#careerStats,.nz-pg-profile,#pgBody .sub{word-spacing:normal!important;letter-spacing:normal!important;line-height:1.55}
+.nz-pg-profile span{word-spacing:normal;letter-spacing:normal}
+@media(prefers-reduced-motion:reduce){.nz-pg-pulse{animation:none}}
+</style>
+<script id="neon-azfix3-js">
+(function(){
+function rank(){var c={};try{c=JSON.parse(localStorage.getItem('neonwars_career')||'{}')}catch(e){}
+ return ['Rookie','Fighter','Warrior','Hunter','Champion','Master','Grandmaster','Legend','Mythic','Eternal God'][Math.min(9,Math.floor((Math.max(1,c.unlocked||1)-1)/10))]}
+function account(){try{return JSON.parse(localStorage.getItem('neonwars_pg_account')||'null')}catch(e){return null}}
+function bridge(){return window.PlayGamesBridge||window.AndroidPlayGames||null}
+function cardStatus(t){var s=document.getElementById('nzPgStatus');if(s)s.textContent=t}
+function pulse(b){if(!b)return;b.classList.remove('nz-pg-pulse');void b.offsetWidth;b.classList.add('nz-pg-pulse');
+ setTimeout(function(){b.classList.remove('nz-pg-pulse')},700)}
+function dialogStatus(){
+ var st=document.getElementById('pgStatus');if(!st)return;
+ var a=account();
+ st.classList.remove('pgErr');
+ if(bridge())st.textContent='🎮 Connecting to Google Play Games…';
+ else if(a)st.textContent='✅ Play Games profile ready: '+a.name+' · 🏅 Rank: '+rank()+'. In the Android app, this links to your Google Play Games account.';
+ else st.textContent='👇 Create your Play Games profile below: type a gamer name (spaces are allowed), pick an avatar, then tap CREATE GAME ACCOUNT.';
+ st.classList.add('pgOk');
+ var nm=document.getElementById('pgName'),sv=document.getElementById('pgSave');
+ if(nm&&!a){nm.classList.add('nz-pg-hi');if(sv)sv.classList.add('nz-pg-hi');
+  setTimeout(function(){nm.classList.remove('nz-pg-hi');if(sv)sv.classList.remove('nz-pg-hi')},2600);
+  try{nm.focus({preventScroll:true})}catch(e){nm.focus()}}
+ var card=document.querySelector('#pgBox .card');if(card)card.scrollTop=0;
+}
+function attach(){
+ var sign=document.getElementById('nzPgSign');
+ if(!sign||sign.dataset.azfix3)return false;
+ sign.dataset.azfix3='1';
+ var st=document.createElement('p');st.id='nzPgStatus';st.setAttribute('aria-live','polite');
+ sign.parentElement.appendChild(st);
+ sign.addEventListener('click',function(){
+  pulse(sign);
+  cardStatus('🎮 Opening your Play Games profile…');
+  setTimeout(function(){
+   var box=document.getElementById('pgBox');
+   if(box&&!box.classList.contains('open')){var pb=document.getElementById('pgBtn');if(pb)pb.click();
+    if(!box.classList.contains('open'))box.classList.add('open');}
+   dialogStatus();
+   var a=account();
+   cardStatus(a?('✅ Play Games profile: '+a.name+' · 🏅 Rank: '+rank())
+               :'👇 Create your Play Games profile in the box above — spaces in your name are allowed.');
+  },380);
+ });
+ var ps=document.getElementById('pgSign');
+ if(ps&&!ps.dataset.azfix3){ps.dataset.azfix3='1';ps.style.display='inline-flex';
+  ps.addEventListener('click',function(){pulse(ps);setTimeout(dialogStatus,60)});}
+ window.addEventListener('neon-pg-profile',function(e){
+  var n=(e.detail&&e.detail.name)||'';
+  cardStatus('✅ Play Games profile saved: '+n+' · 🏅 Rank: '+rank());
+ });
+ return true;
+}
+if(!attach()){var tries=0;var iv=setInterval(function(){if(attach()||++tries>40)clearInterval(iv)},250)}
+})();
+</script>
+<!--/neon-azfix3-->
 </body></html>
