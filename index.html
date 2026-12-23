@@ -836,7 +836,7 @@ $('healBtn').onclick=()=>{if(now-mpHealCd<20)return msg('💚 Heal cooldown…',
   if(target){const tc=mpConns.get(target.id);if(tc)try{tc.send({t:'healed',from:mpName()})}catch(e){}msg('💚 Healed '+target.name+'!',1000)}}
  else mpConns.forEach(c=>{try{c.send({t:'heal',from:mpName()})}catch(e){}});msg('💚 Heal sent!',1000)};
 
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=azfix6').catch(()=>{})
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=azfix7').catch(()=>{})
 </script><!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -2053,4 +2053,136 @@ window.addEventListener('neon-pg-profile',fixRankSpaces);
 })();
 </script>
 <!--/neon-azfix6-->
+
+<!--neon-azfix7-->
+<meta name="neon-version" content="azfix7">
+<style id="neon-azfix7-css">
+/* azfix7: RESET always opens in-page confirm (even score 0), HELP/ABOUT
+   capture-phase open with inline !important viewport styles (immune to
+   containing-block / overwritten onclick / cached azfix6), non-blank toast,
+   visible version marker so deploy can be verified live. */
+#helpBox.open,#aboutBox.open,#pgBox.open{display:flex!important;position:fixed!important;inset:0!important;z-index:2147483170!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important}
+#nzResetBox.open{display:flex!important;position:fixed!important;inset:0!important;z-index:2147483180!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:center!important}
+#tcs-toast{z-index:2147483200!important}
+#nzVersionBadge{margin-top:12px;font-size:.85rem;font-weight:800;opacity:.85;text-align:center}
+</style>
+<script id="neon-azfix7-js">
+(function(){
+window.__NEON_VERSION='azfix7';
+function $(id){return document.getElementById(id)}
+function bestScore(){try{return JSON.parse(localStorage.getItem('neonwars_best')||'0')||0}catch(e){return 0}}
+function status(msg){var s=$('nzShareStatus');if(s){s.hidden=false;s.textContent=msg;
+ try{s.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}}
+function toast(msg,undo){msg=String(msg||'').trim()||'✅ Done';
+ if(window.tcsToast){try{window.tcsToast(msg,undo);return}catch(e){}}status(msg)}
+/* non-blank toast guard: wrap once */
+if(window.tcsToast&&!window.tcsToast.__azfix7){var _t=window.tcsToast;
+ window.tcsToast=function(msg,undo){_t(String(msg||'').trim()||'✅ Done',undo)};
+ window.tcsToast.__azfix7=true;}
+
+function forceBox(box){
+ if(box.parentNode!==document.body)document.body.appendChild(box);
+ var st=box.style;
+ st.setProperty('position','fixed','important');
+ st.setProperty('inset','0','important');
+ st.setProperty('display','flex','important');
+ st.setProperty('z-index','2147483170','important');
+ st.setProperty('visibility','visible','important');
+ st.setProperty('opacity','1','important');
+ st.setProperty('align-items','center','important');
+ st.setProperty('justify-content','center','important');
+ st.setProperty('padding','16px','important');
+ st.setProperty('box-sizing','border-box','important');
+ if(!st.background)st.setProperty('background','rgba(3,4,15,.88)','important');
+ var card=box.querySelector('.card');
+ if(card){card.style.setProperty('width','min(520px,100%)','important');
+  card.style.setProperty('max-width','520px','important');
+  card.style.setProperty('max-height','calc(100dvh - 32px)','important');
+  card.style.setProperty('overflow-y','auto','important');
+  card.style.setProperty('margin','auto','important');
+  card.scrollTop=0;}
+}
+function hideBox(box){box.classList.remove('open');
+ box.style.setProperty('display','none','important');}
+function openDialog(id){
+ document.querySelectorAll('.infoBox.open').forEach(function(b){if(b.id!==id)hideBox(b)});
+ var box=$(id);if(!box)return;
+ box.classList.add('open');forceBox(box);
+ var close=box.querySelector('.infoClose');
+ if(close){try{close.focus({preventScroll:true})}catch(e){}}
+ if(window.neonPush)try{neonPush()}catch(e){}}
+
+/* --- RESET: always a visible in-page confirm, even when best is 0 --- */
+function ensureResetBox(){
+ var box=$('nzResetBox');
+ if(!box){box=document.createElement('div');box.id='nzResetBox';
+  box.setAttribute('role','dialog');box.setAttribute('aria-label','Reset best score');
+  box.innerHTML='<div class="card"><h2>🗑 RESET BEST SCORE?</h2>'+
+   '<p class="sub" id="nzResetText"></p>'+
+   '<div class="row"><button id="nzResetYes" type="button">🗑 YES, RESET</button>'+
+   '<button id="nzResetNo" type="button">✕ CANCEL</button></div></div>';
+  document.body.appendChild(box);}
+ if(box.parentNode!==document.body)document.body.appendChild(box);
+ return box;}
+var pendingOld=0;
+function openReset(){
+ var box=ensureResetBox();pendingOld=bestScore();
+ var txt=$('nzResetText');
+ if(txt)txt.textContent=pendingOld>0
+  ?('Your best score is '+pendingOld+'. Reset it to 0? You can undo for a few seconds.')
+  :'Your best score is 0 already. Reset it anyway? Play a game first to set a score! 🏆';
+ box.classList.add('open');forceBox(box);
+ box.style.setProperty('z-index','2147483180','important');
+ var no=$('nzResetNo');if(no){try{no.focus({preventScroll:true})}catch(e){}}}
+function closeReset(){var box=$('nzResetBox');if(box)hideBox(box);
+ var r=$('resetBest');if(r){try{r.focus({preventScroll:true})}catch(e){}}}
+function doReset(){var old=pendingOld;closeReset();
+ try{localStorage.setItem('neonwars_best','0')}catch(e){}
+ try{window.best=0}catch(e){}
+ var bl=$('best');if(bl)bl.textContent='🏆 Best: 0 · Score saved to your account';
+ status('🗑 Best score reset to 0.'+(old>0?' Tap Undo in the message below to restore '+old+'.':''));
+ toast('Best score reset to 0',old>0?function(){
+  try{localStorage.setItem('neonwars_best',JSON.stringify(old))}catch(e){}
+  try{window.best=old}catch(e){}
+  if(bl)bl.textContent='🏆 Best: '+old+' · Score saved to your account';
+  status('✅ Best score restored: '+old)}:null);}
+
+/* Capture phase: runs before any (possibly overwritten/cached) onclick. */
+document.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#helpBtn')){e.preventDefault();e.stopPropagation();openDialog('helpBox');return}
+ if(t.closest('#aboutBtn')){e.preventDefault();e.stopPropagation();openDialog('aboutBox');return}
+ if(t.closest('#resetBest')){e.preventDefault();e.stopPropagation();openReset();return}
+ if(t.closest('#nzResetYes')){e.preventDefault();e.stopPropagation();doReset();return}
+ if(t.closest('#nzResetNo')){e.preventDefault();e.stopPropagation();closeReset();
+  status('Reset cancelled — best score kept ('+pendingOld+').');
+  toast('Reset cancelled — best score kept ('+pendingOld+')');return}
+ var closeBtn=t.closest('.infoClose');
+ if(closeBtn){var box=closeBtn.closest('.infoBox');
+  if(box&&(box.id==='helpBox'||box.id==='aboutBox')){
+   e.preventDefault();e.stopPropagation();hideBox(box);return}}
+ if(t.id==='nzResetBox'){e.preventDefault();e.stopPropagation();closeReset();return}
+ if((t.id==='helpBox'||t.id==='aboutBox')&&t.classList.contains('infoBox')){
+  e.preventDefault();e.stopPropagation();hideBox(t);return}
+},true);
+
+/* Visible version marker (deploy verification) in About + footer area */
+function addVersion(){
+ var about=$('aboutBox');
+ if(about&&!$('nzVersionBadge')){var card=about.querySelector('.card');
+  if(card){var v=document.createElement('p');v.id='nzVersionBadge';
+   v.textContent='Neon Wars AR · Version azfix7 · Product of Virelion Technologies';
+   card.appendChild(v);}}
+ ['helpBox','aboutBox','pgBox'].forEach(function(id){var b=$(id);
+  if(b&&b.parentNode!==document.body)document.body.appendChild(b)});}
+addVersion();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addVersion);
+else setTimeout(addVersion,300);
+
+/* Ask SW to check for the new version right away */
+if('serviceWorker' in navigator&&navigator.serviceWorker.getRegistration){
+ navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){});}
+})();
+</script>
+<!--/neon-azfix7-->
 </body></html>
