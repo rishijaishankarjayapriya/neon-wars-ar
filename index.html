@@ -836,7 +836,7 @@ $('healBtn').onclick=()=>{if(now-mpHealCd<20)return msg('💚 Heal cooldown…',
   if(target){const tc=mpConns.get(target.id);if(tc)try{tc.send({t:'healed',from:mpName()})}catch(e){}msg('💚 Healed '+target.name+'!',1000)}}
  else mpConns.forEach(c=>{try{c.send({t:'heal',from:mpName()})}catch(e){}});msg('💚 Heal sent!',1000)};
 
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=azfix5').catch(()=>{})
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js?v=azfix6').catch(()=>{})
 </script><!--tcs-wave2-->
 <style id="tcs-wave2-css">
 .tcs-w2{max-width:860px;margin:18px auto;padding:18px;border:1px solid rgba(128,128,128,.35);border-radius:16px;font-family:inherit}
@@ -1933,4 +1933,124 @@ if(!attach()){var tries=0;var iv=setInterval(function(){if(attach()||++tries>60)
 })();
 </script>
 <!--/neon-azfix5-->
+
+<!--neon-azfix6-->
+<style id="neon-azfix6-css">
+/* azfix6: SHARE feedback, RESET in-page confirm, HELP/ABOUT in viewport,
+   Rank spacing. Root cause dialogs: #menu .card backdrop-filter makes it the
+   containing block for position:fixed children, so dialogs rendered inside the
+   scrolled menu instead of the viewport. JS reparents them to <body>. */
+#tcs-toast{z-index:2147483200!important;max-width:min(92vw,520px);text-align:center;flex-wrap:wrap;justify-content:center}
+#helpBox,#aboutBox,#pgBox{position:fixed!important;inset:0!important;z-index:2147483150!important;align-items:center;justify-content:center;box-sizing:border-box}
+#helpBox.open,#aboutBox.open,#pgBox.open{display:flex!important}
+#helpBox .card,#aboutBox .card,#pgBox .card{width:min(520px,100%)!important;max-width:520px!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;margin:auto;box-sizing:border-box}
+#helpBox .infoClose,#aboutBox .infoClose{position:sticky;bottom:0}
+#nzShareStatus{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:rgba(0,245,255,.12);border:1px solid rgba(0,245,255,.55);color:#e0faff;font-weight:800;line-height:1.5;word-spacing:normal;letter-spacing:normal;overflow-wrap:anywhere;text-align:center}
+#nzShareStatus[hidden]{display:none}
+#nzResetBox{position:fixed;inset:0;z-index:2147483160;display:none;align-items:center;justify-content:center;background:rgba(3,4,15,.86);padding:16px;box-sizing:border-box}
+#nzResetBox.open{display:flex}
+#nzResetBox .card{width:min(440px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;text-align:center;box-sizing:border-box}
+#nzResetYes{background:linear-gradient(90deg,#ef4444,#b91c1c)!important;color:#fff!important}
+#careerSummary,#best,#careerStats,.nz-pg-profile,#nzPgProfile,#pgStatus,#pgBody .sub{word-spacing:.14em!important;letter-spacing:normal!important;line-height:1.6!important;overflow-wrap:anywhere}
+#careerSummary b,#nzPgProfile b{white-space:nowrap}
+</style>
+<script id="neon-azfix6-js">
+(function(){
+function $(id){return document.getElementById(id)}
+function toast(msg,undo){if(window.tcsToast){try{window.tcsToast(msg,undo);return}catch(e){}}status(msg)}
+function status(msg){var s=$('nzShareStatus');if(!s)return;s.hidden=false;s.textContent=msg;
+ try{s.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+function bestScore(){try{return JSON.parse(localStorage.getItem('neonwars_best')||'0')||0}catch(e){return 0}}
+
+/* --- HELP / ABOUT (and Play Games) dialogs: move to <body> so fixed = viewport --- */
+['helpBox','aboutBox','pgBox'].forEach(function(id){var b=$(id);
+ if(b&&b.parentNode!==document.body)document.body.appendChild(b)});
+function openBox(id){document.querySelectorAll('.infoBox.open').forEach(function(b){b.classList.remove('open')});
+ var box=$(id);if(!box)return;if(box.parentNode!==document.body)document.body.appendChild(box);
+ box.classList.add('open');
+ var card=box.querySelector('.card');if(card)card.scrollTop=0;
+ var close=box.querySelector('.infoClose');if(close){try{close.focus({preventScroll:true})}catch(e){}}
+ if(window.neonPush)try{neonPush()}catch(e){}}
+var hb=$('helpBtn'),ab=$('aboutBtn');
+if(hb)hb.onclick=function(){openBox('helpBox')};
+if(ab)ab.onclick=function(){openBox('aboutBox')};
+
+/* --- SHARE: always visible feedback (busy label + status line + toast) --- */
+var share=$('shareScore');
+if(share){var st=document.createElement('p');st.id='nzShareStatus';st.hidden=true;
+ st.setAttribute('role','status');share.parentNode.parentNode.insertBefore(st,share.parentNode.nextSibling);
+ share.onclick=function(){
+  var b=bestScore();
+  var txt='🏆 My Neon Wars AR best score: '+b+'! 16-player laser battle by Virelion Technologies — beat it: '+location.href;
+  var old=share.textContent;share.textContent='📤 SHARING…';share.disabled=true;
+  status('📤 Sharing your best score ('+b+')…');
+  function done(msg){share.textContent=old;share.disabled=false;status(msg);toast(msg)}
+  function copy(){if(navigator.clipboard&&navigator.clipboard.writeText)
+    return navigator.clipboard.writeText(txt).then(function(){done('✅ Score copied — paste anywhere to share!')},
+     function(){done('📋 Copy this score: '+txt)});
+   done('📋 Copy this score: '+txt);return Promise.resolve()}
+  if(navigator.share){navigator.share({title:'Neon Wars AR',text:txt}).then(
+    function(){done('✅ Shared your best score ('+b+')!')},
+    function(err){if(err&&err.name==='AbortError'){share.textContent=old;share.disabled=false;
+      status('Share cancelled — copying your score instead…');copy()}else copy()})}
+  else copy();};}
+
+/* --- RESET: in-page confirm dialog (native confirm can be blocked/invisible) --- */
+var reset=$('resetBest');
+if(reset){
+ var box=document.createElement('div');box.id='nzResetBox';box.setAttribute('role','dialog');
+ box.setAttribute('aria-label','Reset best score');
+ box.innerHTML='<div class="card"><h2>🗑 RESET BEST SCORE?</h2>'+
+  '<p class="sub" id="nzResetText"></p>'+
+  '<div class="row"><button id="nzResetYes" type="button">🗑 YES, RESET</button>'+
+  '<button id="nzResetNo" type="button">✕ CANCEL</button></div></div>';
+ document.body.appendChild(box);
+ var pendingOld=0;
+ function closeReset(){box.classList.remove('open');try{reset.focus({preventScroll:true})}catch(e){}}
+ $('nzResetNo').onclick=function(){closeReset();status('Reset cancelled — best score kept ('+pendingOld+').')};
+ box.addEventListener('click',function(e){if(e.target===box)closeReset()});
+ $('nzResetYes').onclick=function(){var old=pendingOld;closeReset();
+  try{localStorage.setItem('neonwars_best','0')}catch(e){}
+  try{window.best=0}catch(e){}
+  var bl=$('best');if(bl)bl.textContent='🏆 Best: 0 · Score saved to your account';
+  status('🗑 Best score reset to 0. Tap Undo in the message below to restore '+old+'.');
+  toast('Best score reset',function(){
+   try{localStorage.setItem('neonwars_best',JSON.stringify(old))}catch(e){}
+   try{window.best=old}catch(e){}
+   if(bl)bl.textContent='🏆 Best: '+old+' · Score saved to your account';
+   status('✅ Best score restored: '+old)});};
+ reset.onclick=function(){var old=bestScore();pendingOld=old;
+  if(!old){status('No best score yet — play first, then SHARE or RESET here! 🏆');
+   toast('No best score yet — play first!');return}
+  $('nzResetText').textContent='Your best score is '+old+'. Reset it to 0? You can undo for a few seconds.';
+  box.classList.add('open');
+  var no=$('nzResetNo');try{no.focus({preventScroll:true})}catch(e){}};}
+
+/* --- Rank / level spacing: guarantee visible spaces in rank lines --- */
+function fixText(t){return t
+ .replace(/Rank:(?=\S)/g,'Rank: ')
+ .replace(/Rank:$/,'Rank: ')
+ .replace(/Level:$/,'Level: ')
+ .replace(/^·/,' ·')
+ .replace(/Level(?=\d)/g,'Level ')
+ .replace(/Level$/,'Level ')
+ .replace(/^ready\b/,' ready')
+ .replace(/(\d)ready/g,'$1 ready')
+ .replace(/·(?=\S)/g,'· ')
+ .replace(/(\S)·/g,'$1 ·')
+ .replace(/  +/g,' ')}
+function fixRankSpaces(){
+ ['careerSummary','careerStats','nzPgProfile','pgStatus','best'].forEach(function(id){
+  var el=$(id);if(!el)return;
+  var walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(function(n){var f=fixText(n.nodeValue);if(f!==n.nodeValue)n.nodeValue=f})});
+ var body=$('pgBody');if(body){var w2=document.createTreeWalker(body,NodeFilter.SHOW_TEXT),ns=[];
+  while(w2.nextNode())ns.push(w2.currentNode);
+  ns.forEach(function(n){var f=fixText(n.nodeValue);if(f!==n.nodeValue)n.nodeValue=f})}}
+fixRankSpaces();setInterval(fixRankSpaces,700);
+window.addEventListener('neon-pg-profile',fixRankSpaces);
+})();
+</script>
+<!--/neon-azfix6-->
 </body></html>
