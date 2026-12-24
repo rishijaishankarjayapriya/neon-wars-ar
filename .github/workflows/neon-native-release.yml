@@ -1,0 +1,104 @@
+name: Neon native release
+
+on:
+  push:
+    paths:
+      - 'neon-wars-ar-app-azfix7.zip'
+      - '.github/workflows/neon-native-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip native source
+        run: |
+          unzip -o neon-wars-ar-app-azfix7.zip
+          ls -la neon-wars-ar-app
+          ls -la neon-wars-ar-app/android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android 36 SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Install JS dependencies
+        working-directory: neon-wars-ar-app
+        run: npm ci
+
+      - name: Audit (if present)
+        working-directory: neon-wars-ar-app
+        run: |
+          if [ -f tests/audit.mjs ]; then
+            node tests/audit.mjs
+          else
+            echo "tests/audit.mjs not present, skipping"
+          fi
+
+      - name: Capacitor sync
+        working-directory: neon-wars-ar-app
+        run: npx cap sync android
+
+      - name: Decrypt upload keystore
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD secret"; exit 1; }
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+            -in android/keystore/neonwarsar-upload.keystore.enc \
+            -out "$RUNNER_TEMP/neonwarsar-upload.keystore" \
+            -pass env:ANDROID_KEYSTORE_PASSWORD
+          keytool -list -keystore "$RUNNER_TEMP/neonwarsar-upload.keystore" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias neonwarsar-upload
+
+      - name: Build release AAB
+        working-directory: neon-wars-ar-app/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/neonwarsar-upload.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: neonwarsar-upload
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --stacktrace
+
+      - name: Collect AAB
+        run: |
+          AAB=$(find neon-wars-ar-app/android -path '*outputs/bundle/release/*.aab' | head -n 1)
+          test -n "$AAB" || { echo "No release AAB found"; find neon-wars-ar-app/android -name '*.aab'; exit 1; }
+          echo "Found $AAB"
+          cp "$AAB" neon-wars-ar-1.2.0.aab
+          ls -lh neon-wars-ar-1.2.0.aab
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neon-wars-ar-1.2.0-aab
+          path: neon-wars-ar-1.2.0.aab
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: neon-native-v1.2.0
+          name: Neon Wars AR native 1.2.0
+          files: neon-wars-ar-1.2.0.aab
