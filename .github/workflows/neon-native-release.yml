@@ -58,14 +58,14 @@ jobs:
         working-directory: neon-wars-ar-app
         run: npx cap sync android
 
-      - name: Ensure splash drawable
+      - name: Ensure splash and icon resources
         run: |
           RES=neon-wars-ar-app/android/app/src/main/res
           if ls "$RES"/drawable*/splash.* >/dev/null 2>&1; then
             echo "splash drawable already present"
           else
             mkdir -p "$RES/drawable"
-            if ls "$RES"/mipmap*/ic_launcher.* >/dev/null 2>&1; then
+            if ls "$RES"/mipmap*/ic_launcher.* >/dev/null 2>&1 || [ -f icon-512.png ]; then
               cat > "$RES/drawable/splash.xml" <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
@@ -83,6 +83,16 @@ jobs:
             fi
             cat "$RES/drawable/splash.xml"
           fi
+          for NAME in ic_launcher_foreground ic_launcher_background; do
+            if ls "$RES"/mipmap*/$NAME.* >/dev/null 2>&1; then
+              echo "$NAME already present"
+            elif [ -f icon-512.png ]; then
+              mkdir -p "$RES/mipmap-xxxhdpi"
+              cp icon-512.png "$RES/mipmap-xxxhdpi/$NAME.png"
+              echo "created $NAME from icon-512.png"
+            fi
+          done
+          find "$RES" -name 'ic_launcher*' -o -name 'splash*' | sort
 
       - name: Decrypt upload keystore
         env:
