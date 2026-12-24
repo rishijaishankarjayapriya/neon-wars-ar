@@ -58,6 +58,32 @@ jobs:
         working-directory: neon-wars-ar-app
         run: npx cap sync android
 
+      - name: Ensure splash drawable
+        run: |
+          RES=neon-wars-ar-app/android/app/src/main/res
+          if ls "$RES"/drawable*/splash.* >/dev/null 2>&1; then
+            echo "splash drawable already present"
+          else
+            mkdir -p "$RES/drawable"
+            if ls "$RES"/mipmap*/ic_launcher.* >/dev/null 2>&1; then
+              cat > "$RES/drawable/splash.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item><shape android:shape="rectangle"><solid android:color="#050816"/></shape></item>
+              <item><bitmap android:gravity="center" android:src="@mipmap/ic_launcher"/></item>
+          </layer-list>
+          XML
+            else
+              cat > "$RES/drawable/splash.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item><shape android:shape="rectangle"><solid android:color="#050816"/></shape></item>
+          </layer-list>
+          XML
+            fi
+            cat "$RES/drawable/splash.xml"
+          fi
+
       - name: Decrypt upload keystore
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
